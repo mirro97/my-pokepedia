@@ -31,6 +31,7 @@
     --foil-rest: 0.38;
     --card-shadow: rgb(0 0 0 / 0.12);
     --foil-active: 0.85;
+    --ball-opacity: 0.4;
   }
 
   :root[data-theme="dark"] {
@@ -51,6 +52,7 @@
     --foil-rest: 0.22;
     --card-shadow: rgb(0 0 0 / 0.5);
     --foil-active: 0.55;
+    --ball-opacity: 0.5;
   }
 
   * {
@@ -118,9 +120,16 @@
 
   /* 도트가 흐려지지 않도록 홀로그램은 포켓몬 뒤에 둔다 */
   .holo-card-foil {
-    /* 평소에는 속성 색 가까이에 머물고, 카드를 올리면 무지개색으로 넓어진다 */
-    --foil-spread: calc(0.15 + var(--active) * 0.85);
-    --foil-chroma: calc(var(--active) + (1 - var(--active)) * var(--type-chroma, 0) / 0.075);
+    /* 카드를 올리면 색이 넓어지되, 다른 속성처럼 보이지 않게 속성 색 근처에 머문다 */
+    --foil-spread: calc(0.15 + var(--active) * 0.25);
+    --type-chroma-ratio: calc(var(--type-chroma, 0) / 0.075);
+    /* 배경이 진해지는 만큼 채도를 낮춘다. 노말·악 같은 무채색 속성은 그대로 무채색 */
+    --foil-chroma: calc(
+      var(--active) *
+      min(var(--type-chroma-ratio), 1.2) +
+      (1 - var(--active)) *
+      var(--type-chroma-ratio)
+    );
     /* 어두운 속성은 배경도 어둡게 해서 비슷한 색을 구분한다. 밝은 쪽은 색이 바래지 않게 0.03까지만 올린다 */
     --foil-shade: calc((1 - var(--active)) * min((var(--type-lightness, 0.67) - 0.67) * 0.7, 0.03));
     --foil-1: oklch(
@@ -154,12 +163,12 @@
   }
 
   /* 오른쪽 아래에 비치는 속성 고유색. 악·고스트처럼 어두운 색은 밝기만 올린다.
-     카드를 올리면 무지개색에 자리를 내준다 */
+     카드를 올리면 절반만 남긴다 */
   .holo-card-accent {
     --accent-start: 55%;
     position: absolute;
     inset: 0;
-    opacity: calc(var(--foil-rest) * 1.6 * (1 - var(--active)));
+    opacity: calc(var(--foil-rest) * 1.6 * (1 - var(--active) * 0.5));
     background: linear-gradient(
       135deg,
       transparent var(--accent-start),
@@ -180,14 +189,16 @@
     );
   }
 
+  /* 카드를 올리면 포인터 주변에 비치는 도트 몬스터볼 */
   .holo-card-foil::after {
     content: "";
     position: absolute;
     inset: 0;
-    opacity: calc(var(--active) * 0.75);
+    --ball: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h5v1h1v1h1v2H6V3H3v1H0V2h1V1h1zM0 5h3v1h3V5h3v2H8v1H7v1H2V8H1V7H0z'/%3E%3C/svg%3E");
+    opacity: calc(var(--active) * var(--ball-opacity));
     background:
-      conic-gradient(from 270deg at 3px 3px, #fff 25%, transparent 0) 0 0 / 12px 12px,
-      conic-gradient(from 270deg at 3px 3px, #fff 25%, transparent 0) 6px 6px / 12px 12px;
+      var(--ball) 3px 3px / 48px 48px,
+      var(--ball) 27px 27px / 48px 48px;
     mask-image: radial-gradient(circle at var(--pointer-x) var(--pointer-y), #000, transparent 62%);
   }
 
