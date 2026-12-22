@@ -52,7 +52,7 @@ function TypeMatchupList({ type, eraId, direction }: TypeMatchupListProps) {
   const changes = getTypeMatchupChanges(type, eraId, direction);
 
   return (
-    <div className="rounded-xl border bg-card px-4 pb-1.5 pt-4 shadow-sm md:px-5">
+    <div className="surface-card px-4 pb-1.5 pt-4 md:px-5">
       <h3 className="mb-1 font-semibold">{translate(labels.title)}</h3>
       <dl className="divide-y">
         {(['double', 'half', 'none'] as const).map((key) => (

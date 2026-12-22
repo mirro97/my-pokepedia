@@ -7,7 +7,6 @@
   "retry": "Try again",
   "pageNotFound": "Page not found",
   "pageNotFoundHint": "Please check the address.",
-  "pokemonNotFoundHint": "Please check the number in the address.",
   "pokemon": "Pokemon",
   "typeFilter": "Type filter",
   "backToList": "Back to list",

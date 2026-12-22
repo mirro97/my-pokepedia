@@ -1,54 +1,31 @@
 'use client';
 
+import NoSearchResult from '@/components/pokemon/NoSearchResult';
 import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
-import { useDictionary } from '@/components/providers/DictionaryProvider';
-import Button from '@/components/ui/Button';
-import EmptyState from '@/components/ui/EmptyState';
 import LoadError from '@/components/ui/LoadError';
-import type { PokemonDetailType } from '@/lib/types';
+import { usePokemon } from '@/hooks/useQueries';
 import { getErrorStatus } from '@/lib/utils';
 
 interface PokemonIdSearchResultProps {
-  status: string;
-  error: Error | null;
-  pages: (PokemonDetailType | { results: { name: string }[] })[];
+  id: string;
   onReset: () => void;
-  onRetry: () => void;
 }
 
-export default function PokemonIdSearchResult({
-  status,
-  error,
-  pages,
-  onReset,
-  onRetry,
-}: PokemonIdSearchResultProps) {
-  const translate = useDictionary();
+export default function PokemonIdSearchResult({ id, onReset }: PokemonIdSearchResultProps) {
+  const { error, isLoadingError, refetch } = usePokemon(id);
 
-  if (status === 'pending') return <PokemonGrid isLoading />;
-
-  if (status === 'error') {
-    if (getErrorStatus(error) !== 404) return <LoadError onRetry={onRetry} />;
-    return (
-      <EmptyState title={translate('noResults')} description={translate('noResultsHint')}>
-        <Button variant="outline" onClick={onReset}>
-          {translate('searchAll')}
-        </Button>
-      </EmptyState>
+  if (isLoadingError) {
+    return getErrorStatus(error) === 404 ? (
+      <NoSearchResult onReset={onReset} />
+    ) : (
+      <LoadError onRetry={refetch} />
     );
   }
 
-  if (status === 'success') {
-    return (
-      <PokemonGrid>
-        {pages.map((group) => {
-          const name = 'name' in group ? group.name : (group.results?.[0]?.name ?? '');
-          return <PokemonCard key={name} pokemonIndex={name} />;
-        })}
-      </PokemonGrid>
-    );
-  }
-
-  return null;
+  return (
+    <PokemonGrid>
+      <PokemonCard pokemonIndex={id} />
+    </PokemonGrid>
+  );
 }

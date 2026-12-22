@@ -122,7 +122,7 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
       },
       {
         id: 'gold',
-        title: { en: 'Gold·Silver', ko: '골드·실버' },
+        title: { en: 'Gold', ko: '골드' },
       },
       {
         id: 'silver',

@@ -37,11 +37,10 @@ export default function PokemonExplorer() {
     fetchNextPage,
     hasNextPage,
     status: listStatus,
-    error: listError,
     isLoadingError: isListError,
     isFetchNextPageError,
     refetch: refetchList,
-  } = usePokemonList(isIdSearch ? searchQuery : '');
+  } = usePokemonList();
 
   useEffect(() => {
     if (isSentinelVisible && hasNextPage && !searchQuery) fetchNextPage();
@@ -67,27 +66,15 @@ export default function PokemonExplorer() {
           isLoading={listStatus === 'pending'}
           sentinelRef={isFetchNextPageError ? undefined : sentinelRef}
         >
-          {pokemonListData?.pages.flatMap((group) =>
-            'results' in group
-              ? group.results.map((pokemon) => (
-                  <PokemonCard key={pokemon.url} pokemonIndex={pokemon.name} />
-                ))
-              : [],
+          {pokemonListData?.pages.flatMap(({ results }) =>
+            results.map((pokemon) => <PokemonCard key={pokemon.url} pokemonIndex={pokemon.name} />),
           )}
         </PokemonGrid>
       )}
       {!searchQuery && isListError && <LoadError onRetry={refetchList} />}
       {!searchQuery && isFetchNextPageError && <LoadError onRetry={fetchNextPage} />}
 
-      {isIdSearch && (
-        <PokemonIdSearchResult
-          status={listStatus}
-          error={listError}
-          pages={pokemonListData?.pages ?? []}
-          onReset={resetSearch}
-          onRetry={refetchList}
-        />
-      )}
+      {isIdSearch && <PokemonIdSearchResult id={searchQuery} onReset={resetSearch} />}
 
       {isTextSearching && (
         <PokemonNameSearchResult

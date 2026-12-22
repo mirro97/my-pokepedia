@@ -7,7 +7,6 @@
   "retry": "다시 시도",
   "pageNotFound": "찾는 페이지가 없어요",
   "pageNotFoundHint": "주소를 다시 확인해 주세요.",
-  "pokemonNotFoundHint": "주소의 번호를 다시 확인해 주세요.",
   "pokemon": "포켓몬",
   "typeFilter": "속성 필터",
   "backToList": "목록으로",

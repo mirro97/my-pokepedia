@@ -91,6 +91,10 @@
     @apply text-xl font-bold leading-tight tracking-tight;
   }
 
+  .surface-card {
+    @apply rounded-xl border bg-card shadow-sm;
+  }
+
   /* 글자 자리는 그대로 두고 배경만 글자 밖으로 조금 넓게 나온다 */
   .hover-chip {
     @apply -mx-1 -my-0.5 inline-flex rounded-md px-1 py-0.5 hover:bg-accent;

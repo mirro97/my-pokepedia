@@ -50,7 +50,7 @@ export default async function TypeGuidePage({ params }: TypeGuidePageProps) {
           <li key={type}>
             <Link
               href={`/${language}/types/${type}`}
-              className="flex h-full items-center gap-3.5 rounded-xl border bg-card p-2 pr-4 shadow-sm hover:bg-accent"
+              className="surface-card flex h-full items-center gap-3.5 p-2 pr-4 hover:bg-accent"
             >
               <TypeWindow
                 type={type}

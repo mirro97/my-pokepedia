@@ -18,18 +18,6 @@ function getLocaleFromHeaders(request: NextRequest): string {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip static files, _next, images, robots.txt, sitemap.xml
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/images') ||
-    pathname.includes('.') ||
-    pathname === '/robots.txt' ||
-    pathname === '/sitemap.xml'
-  ) {
-    return;
-  }
-
-  // Check if pathname already has a locale prefix
   const pathnameHasLocale = locales.some(
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
   );
@@ -38,7 +26,6 @@ export function middleware(request: NextRequest) {
     return;
   }
 
-  // Redirect to locale-prefixed path
   const locale = getLocaleFromHeaders(request);
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname}`;

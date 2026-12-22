@@ -4,7 +4,7 @@ export interface PokemonBasic {
 }
 
 export interface PokemonAll {
-  next: string;
+  next: string | null;
   results: PokemonBasic[];
 }
 

@@ -42,7 +42,7 @@ export const usePokemonSearch = () => {
   const matchedNames = useMemo(() => {
     if (!searchQuery || isNumericOnly(searchQuery)) return [];
     return searchIndex
-      .filter((entry) => entry.name.includes(searchQuery))
+      .filter(({ name, apiName }) => name.includes(searchQuery) || apiName.includes(searchQuery))
       .slice(0, MAX_SEARCH_RESULTS)
       .map((entry) => entry.apiName);
   }, [searchQuery, searchIndex]);

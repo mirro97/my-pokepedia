@@ -1,10 +1,8 @@
 'use client';
 
+import NoSearchResult from '@/components/pokemon/NoSearchResult';
 import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
-import { useDictionary } from '@/components/providers/DictionaryProvider';
-import Button from '@/components/ui/Button';
-import EmptyState from '@/components/ui/EmptyState';
 import LoadError from '@/components/ui/LoadError';
 
 interface PokemonNameSearchResultProps {
@@ -24,21 +22,11 @@ export default function PokemonNameSearchResult({
   onReset,
   onRetry,
 }: PokemonNameSearchResultProps) {
-  const translate = useDictionary();
-
   if (isError) return <LoadError onRetry={onRetry} />;
 
   if (isLoading) return <PokemonGrid isLoading />;
 
-  if (hasNoResults) {
-    return (
-      <EmptyState title={translate('noResults')} description={translate('noResultsHint')}>
-        <Button variant="outline" onClick={onReset}>
-          {translate('searchAll')}
-        </Button>
-      </EmptyState>
-    );
-  }
+  if (hasNoResults) return <NoSearchResult onReset={onReset} />;
 
   return (
     <PokemonGrid>

@@ -1,6 +1,6 @@
 'use client';
 
-import { type InfiniteData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { POKEMON_NAMES_KO } from '@/constants/pokemonNames';
 import { useLang } from '@/hooks/useLang';
@@ -53,27 +53,14 @@ export const usePokemonByType = (type?: string) =>
     enabled: !!type,
   });
 
-export const usePokemonList = (search: string) => {
-  type PokemonListResponse = PokemonAll | PokemonDetailType;
-
-  return useInfiniteQuery<
-    PokemonListResponse,
-    Error,
-    InfiniteData<PokemonListResponse>,
-    string[],
-    number
-  >({
-    queryKey: ['pokemonList', search],
-    queryFn: ({ pageParam }) => fetchPokemonList({ pageParam, search }),
+export const usePokemonList = () =>
+  useInfiniteQuery({
+    queryKey: ['pokemonList'],
+    queryFn: ({ pageParam }) => fetchPokemonList(pageParam),
     initialPageParam: 0,
-    getNextPageParam: (lastPage) => {
-      if ('next' in lastPage && lastPage.next) {
-        return Number(new URL(lastPage.next).searchParams.get('offset'));
-      }
-      return undefined;
-    },
+    getNextPageParam: ({ next }) =>
+      next ? Number(new URL(next).searchParams.get('offset')) : undefined,
   });
-};
 
 export const useEvolutionChain = (evolutionChainUrl?: string) =>
   useQuery<EvolutionChain>({
@@ -93,7 +80,7 @@ export const useNamedResource = <T extends NamedResource>(url?: string) =>
 const useAllPokemonNames = () =>
   useQuery<PokemonAll>({
     queryKey: ['allPokemonNames'],
-    queryFn: fetchAllPokemonNames,
+    queryFn: () => fetchAllPokemonNames(),
     staleTime: Infinity,
   });
 

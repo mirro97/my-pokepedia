@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import PokemonDetailBox from '@/components/pokemon/PokemonDetailBox';
-import { getButtonClassName } from '@/components/ui/Button';
-import EmptyState from '@/components/ui/EmptyState';
 import LoadError from '@/components/ui/LoadError';
 import { SITE_URL } from '@/constants/site';
 import { fetchPokemonDetail } from '@/lib/api';
-import { getDictionary } from '@/lib/i18n/dictionaries';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
 import { getErrorStatus, getLocalizedPokemonInfo } from '@/lib/utils';
 
@@ -33,10 +30,10 @@ export async function generateMetadata({
       title,
       description,
       alternates: {
-        canonical: `${SITE_URL}/${language}/pokemon/${id}`,
+        canonical: `${SITE_URL}/${language}/pokemon/${pokemon.id}`,
         languages: {
-          ko: `${SITE_URL}/ko/pokemon/${id}`,
-          en: `${SITE_URL}/en/pokemon/${id}`,
+          ko: `${SITE_URL}/ko/pokemon/${pokemon.id}`,
+          en: `${SITE_URL}/en/pokemon/${pokemon.id}`,
         },
       },
       openGraph: {
@@ -53,8 +50,8 @@ export async function generateMetadata({
         images: image ? [image] : [],
       },
     };
-  } catch (error) {
-    return getErrorStatus(error) === 404 ? { title: 'Pokemon Not Found' } : {};
+  } catch {
+    return {};
   }
 }
 
@@ -112,15 +109,7 @@ export default async function PokemonDetailPage({
       </>
     );
   } catch (error) {
-    if (getErrorStatus(error) !== 404) return <LoadError />;
-
-    const dictionary = await getDictionary(language);
-    return (
-      <EmptyState title={dictionary.noResults} description={dictionary.pokemonNotFoundHint}>
-        <Link href={`/${language}`} className={getButtonClassName('outline')}>
-          {dictionary.searchAll}
-        </Link>
-      </EmptyState>
-    );
+    if (getErrorStatus(error) === 404) notFound();
+    return <LoadError />;
   }
 }

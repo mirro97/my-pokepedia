@@ -42,7 +42,7 @@ export default function TypePopularSection({ type, eraId }: TypePopularSectionPr
             <li key={pokemon.pokemonId}>
               <Link
                 href={`/${language}/pokemon/${pokemon.pokemonId}`}
-                className="flex h-full flex-col rounded-xl border bg-card p-2 text-center shadow-sm hover:bg-accent"
+                className="surface-card flex h-full flex-col p-2 text-center hover:bg-accent"
               >
                 <TypeWindow
                   type={type}
