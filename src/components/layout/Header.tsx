@@ -19,8 +19,9 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 whitespace-nowrap px-4 md:gap-6 md:px-7">
+    // 바로 아래에 검색창이 붙으면 한 덩어리로 보이게 구분선을 숨긴다
+    <header className="sticky top-0 z-20 border-b bg-background [&:has(~main_[data-filter-collapsed])]:border-transparent">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 whitespace-nowrap px-4 md:gap-6 md:px-6 lg:px-8">
         <Link href={`/${language}`} className="pt-1 font-tenada text-lg font-bold md:text-2xl">
           {translate('myPokemonEncyclopedia')}
         </Link>

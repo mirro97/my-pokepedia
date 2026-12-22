@@ -67,10 +67,6 @@
     overflow-y: scroll;
   }
 
-  a {
-    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  }
-
   a,
   button,
   summary {

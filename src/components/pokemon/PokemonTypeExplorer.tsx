@@ -33,7 +33,7 @@ export default function PokemonTypeExplorer({ type }: PokemonTypeExplorerProps) 
   const allPokemon = typedPokemonList?.pokemon ?? [];
 
   return (
-    <div className="pb-20 pt-2 md:pt-5">
+    <div className="pb-20 xl:pt-5">
       <StickyTypeFilter selectedType={type}>
         <h1 className="truncate text-xl font-bold leading-tight tracking-tight">
           {getTypeLabel(type, language)} {translate('pokemon')}

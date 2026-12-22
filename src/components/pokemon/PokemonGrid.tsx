@@ -9,11 +9,12 @@ interface PokemonGridProps {
   sentinelRef?: Ref<HTMLDivElement>;
 }
 
+// 560px 미만 2장, 768px부터 4장, 그 사이는 3장. 카드가 줄 단위로 읽히게 세로 간격을 더 넓게 둔다
 export default function PokemonGrid({ children, isLoading, sentinelRef }: PokemonGridProps) {
   return (
     <div
       aria-busy={isLoading}
-      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] md:gap-x-5 md:gap-y-6"
+      className="grid w-full grid-cols-2 gap-x-3 gap-y-6 min-[560px]:grid-cols-3 md:grid-cols-4 lg:gap-x-4 lg:gap-y-8"
     >
       {isLoading ? SKELETON_KEYS.map((key) => <PokemonCardSkeleton key={key} />) : children}
       {sentinelRef && <div ref={sentinelRef} className="col-span-full h-px" />}

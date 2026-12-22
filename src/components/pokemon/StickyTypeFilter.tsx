@@ -19,6 +19,7 @@ interface StickyTypeFilterProps {
 }
 
 // children은 늘 위에 붙어 있고, 속성 필터는 화면 위로 지나가면 버튼으로 접힌다
+// 필터가 한 줄에 들어가지 않는 화면에서는 처음부터 버튼으로 접어 둔다
 export default function StickyTypeFilter({ selectedType, children }: StickyTypeFilterProps) {
   const translate = useDictionary();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -55,33 +56,34 @@ export default function StickyTypeFilter({ selectedType, children }: StickyTypeF
         }`}
       />
       <div
-        className={`sticky top-14 z-10 pb-2 pt-[9px] ${FULL_WIDTH_BACKGROUND} ${
+        data-filter-collapsed={!isFilterVisible || undefined}
+        className={`sticky top-14 z-10 mb-4 pb-2 pt-[9px] xl:mb-0 ${FULL_WIDTH_BACKGROUND} ${
           isFilterVisible || isOpen ? 'before:!border-transparent' : ''
         }`}
       >
         <div className="flex min-h-11 items-center gap-2">
           <div className="min-w-0 flex-1">{children}</div>
-          {!isFilterVisible && (
-            <button
-              ref={triggerRef}
-              type="button"
-              aria-expanded={isOpen}
-              aria-controls={PANEL_ID}
-              onClick={() => setIsOpen((prev) => !prev)}
-              className={`${getButtonClassName('ghost')} -mr-2 shrink-0 gap-1 !px-2`}
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={PANEL_ID}
+            onClick={() => setIsOpen((prev) => !prev)}
+            className={`${getButtonClassName('ghost')} -mr-2 shrink-0 gap-1 !px-2 ${
+              isFilterVisible ? 'xl:hidden' : ''
+            }`}
+          >
+            {translate('typeFilter')}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className={`size-4 fill-none stroke-current stroke-[1.5] transition-transform duration-200 motion-reduce:transition-none ${
+                isOpen ? 'rotate-180' : ''
+              }`}
             >
-              {translate('typeFilter')}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                className={`size-4 fill-none stroke-current stroke-[1.5] transition-transform duration-200 motion-reduce:transition-none ${
-                  isOpen ? 'rotate-180' : ''
-                }`}
-              >
-                <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
+              <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
         <div
           id={PANEL_ID}
@@ -92,7 +94,7 @@ export default function StickyTypeFilter({ selectedType, children }: StickyTypeF
           <PokemonTypeNav selectedType={selectedType} layout="grid" />
         </div>
       </div>
-      <div ref={filterRef} className="mb-5 mt-1 md:mb-7">
+      <div ref={filterRef} className="mb-8 mt-1 hidden xl:block">
         <PokemonTypeNav selectedType={selectedType} layout="row" />
       </div>
     </>

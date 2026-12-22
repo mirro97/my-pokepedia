@@ -18,7 +18,7 @@ export default function TypeGuideLink({
   return (
     <Link
       href={`/${language}/types/${type}${eraId === LATEST_TYPE_ERA_ID ? '' : `?era=${eraId}`}`}
-      className="inline-flex rounded underline-offset-4 hover:underline"
+      className="-mx-1 -my-0.5 inline-flex rounded-md px-1 py-0.5 hover:bg-accent"
     >
       <TypeTag type={type} language={language} />
     </Link>

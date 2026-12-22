@@ -47,7 +47,7 @@ export default function PokemonExplorer() {
   }, [searchQuery]);
 
   return (
-    <div className="pb-20 pt-2 md:pt-5">
+    <div className="pb-20 xl:pt-5">
       <StickyTypeFilter>
         <SearchInput
           value={searchInput}

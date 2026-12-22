@@ -102,9 +102,9 @@ export default function PokemonDetailBox({
           <h1 className="break-keep text-[28px] font-bold leading-tight tracking-tight md:text-[34px]">
             {name}
           </h1>
-          <p className="mt-1.5 text-muted-foreground">{genus}</p>
-          <p className="mt-5 max-w-[32em] break-keep text-base leading-relaxed">{description}</p>
-          <dl className="mt-6 flex gap-11">
+          <p className="mt-1 text-muted-foreground">{genus}</p>
+          <p className="mt-4 max-w-[32em] break-keep text-base leading-relaxed">{description}</p>
+          <dl className="mt-5 flex gap-8">
             <div>
               <dt className="text-sm text-muted-foreground">{translate('height')}</dt>
               <dd className="text-base font-semibold">{pokemonInfo.height / 10}m</dd>

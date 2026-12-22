@@ -7,16 +7,9 @@ import { POKEMON_TYPE_LIST } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
 import { getTypeLabel } from '@/lib/typeChart';
 
-// 모바일에서는 목록이 가로로 넘치므로 고른 속성이 보이게 옮긴다
-const scrollToSelected = (link: HTMLAnchorElement | null) => {
-  const nav = link?.parentElement;
-  if (!nav) return;
-  nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-};
-
 const LAYOUT_CLASS_NAMES = {
-  row: 'scrollbar-hidden relative -mx-4 flex overflow-x-auto px-3 py-1 md:-mx-1.5 md:flex-wrap lg:justify-between md:overflow-visible md:px-0',
-  grid: '-mx-1.5 grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9',
+  row: '-mx-1.5 flex flex-wrap justify-between py-1',
+  grid: '-mx-1.5 grid grid-cols-3 min-[560px]:grid-cols-6 lg:grid-cols-9',
 };
 
 interface PokemonTypeNavProps {
@@ -27,14 +20,18 @@ interface PokemonTypeNavProps {
 export default function PokemonTypeNav({ selectedType, layout }: PokemonTypeNavProps) {
   const language = useLang();
   const translate = useDictionary();
+  // 영어 이름은 길어서 넓은 화면에서도 한 줄에 다 들어가지 않는다
+  const isSingleRow = layout === 'row' && language === 'ko';
 
   return (
-    <nav aria-label={translate('typeFilter')} className={`gap-1 ${LAYOUT_CLASS_NAMES[layout]}`}>
+    <nav
+      aria-label={translate('typeFilter')}
+      className={`gap-1 ${LAYOUT_CLASS_NAMES[isSingleRow ? 'row' : 'grid']}`}
+    >
       {POKEMON_TYPE_LIST.map((type) => (
         // 고른 속성을 다시 누르면 전체 목록으로 돌아간다
         <Link
           key={type}
-          ref={type === selectedType ? scrollToSelected : undefined}
           href={type === selectedType ? `/${language}` : `/${language}/pokemon/type/${type}`}
           aria-current={type === selectedType ? 'page' : undefined}
           className="group flex h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"

@@ -8,21 +8,17 @@ import { useLang } from '@/hooks/useLang';
 import type { PokemonType } from '@/lib/types';
 import { formatPokemonNumber, getTypeColorStyle } from '@/lib/utils';
 
-const LONG_NAME_LENGTH = 6;
-
-// 갈무리9는 10px의 배수에서 가장 또렷하다
+// 갈무리9는 도트 폰트라 10px의 1.5배, 2배처럼 정해진 크기에서 또렷하다
 const CARD_SIZES = {
   list: {
-    face: 'rounded-xl p-2 sm:p-3',
-    name: 'text-[15px] sm:text-[20px]',
-    longName: 'text-[15px]',
-    number: 'text-[10px] sm:text-[15px]',
+    face: 'rounded-xl p-2 lg:p-3',
+    name: 'text-[15px]',
+    number: 'text-[10px] lg:text-[15px]',
   },
   detail: {
     face: 'rounded-2xl p-4',
-    name: 'text-[30px]',
-    longName: 'text-[20px]',
-    number: 'text-[20px]',
+    name: 'text-[20px]',
+    number: 'text-[15px]',
   },
 };
 
@@ -48,9 +44,7 @@ export default function PokemonHoloCard({
   const holoTilt = useHoloTilt();
   const classNames = CARD_SIZES[size];
   const [mainType, subType] = types;
-  const nameClassName = `line-clamp-2 break-keep font-galmuri leading-tight ${
-    name.length > LONG_NAME_LENGTH ? classNames.longName : classNames.name
-  }`;
+  const nameClassName = `line-clamp-2 break-keep font-galmuri leading-tight ${classNames.name}`;
 
   return (
     <div className="holo-card w-full" style={getTypeColorStyle(mainType.type.name)} {...holoTilt}>
@@ -84,7 +78,7 @@ export default function PokemonHoloCard({
             <Link
               key={type.name}
               href={`/${language}/pokemon/type/${type.name}`}
-              className="relative z-[4] inline-flex rounded underline-offset-4 hover:underline"
+              className="relative z-[4] -mx-1 -my-0.5 inline-flex rounded-md px-1 py-0.5 hover:bg-accent"
             >
               <TypeTag type={type.name} language={language} />
             </Link>
