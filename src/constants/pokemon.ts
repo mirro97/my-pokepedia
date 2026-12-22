@@ -1,3 +1,5 @@
+export const TOTAL_POKEMON = 1025;
+
 export const POKEMON_TYPE_LIST = [
   'normal',
   'fighting',
