@@ -1,4 +1,5 @@
-import type { Locale } from './config';
+import { notFound } from 'next/navigation';
+import { isLocale } from './config';
 
 const dictionaries = {
   ko: () => import('./dictionaries/ko.json').then((m) => m.default),
@@ -7,6 +8,7 @@ const dictionaries = {
 
 export type Dictionary = Awaited<ReturnType<typeof dictionaries.ko>>;
 
-export const getDictionary = async (language: Locale): Promise<Dictionary> => {
+export const getDictionary = async (language: string): Promise<Dictionary> => {
+  if (!isLocale(language)) notFound();
   return dictionaries[language]();
 };

@@ -1,4 +1,5 @@
-import type { PokemonDetailType, PokemonSpecies } from '@/lib/types';
+import { ApiError } from '@/lib/api';
+import type { PokemonDetailType, PokemonForm, PokemonName, PokemonSpecies } from '@/lib/types';
 
 // PokeAPI URL에서 포켓몬 ID 추출
 export const extractIdFromUrl = (url: string): string => {
@@ -22,9 +23,41 @@ export const hasAnimatedSprite = (pokemon?: PokemonDetailType): boolean => {
 export const isNumericOnly = (value: string): boolean => /^\d+$/.test(value);
 
 // 에러 객체에서 HTTP 상태 코드 추출
-export const getErrorStatus = (error: unknown): number | undefined => {
-  if (!error || typeof error !== 'object') return undefined;
-  return (error as { response?: { status?: number } }).response?.status;
+export const getErrorStatus = (error: unknown): number | undefined =>
+  error instanceof ApiError ? error.status : undefined;
+
+const findLocalizedName = (names: PokemonName[] | undefined, language: string) =>
+  names?.find((entry) => entry.language.name === language)?.name;
+
+// 파트너 피카츄처럼 form_names가 비어 있고 names에만 이름이 있는 모습도 있다
+const findFormName = (form: PokemonForm, language: string) =>
+  findLocalizedName(form.form_names, language) || findLocalizedName(form.names, language);
+
+// PokeAPI에 한국어 이름이 없는 모습
+const MISSING_KO_FORM_NAMES: Record<string, string> = {
+  'Hisuian Form': '히스이의 모습',
+  'Paldean Form': '팔데아의 모습',
+  'Gigantamax Form': '거다이맥스의 모습',
+  'Origin Forme': '오리진폼',
+  'Therian Forme': '영물폼',
+};
+
+const getMissingKoFormName = (name: string, enFormName: string): string => {
+  const mega = enFormName.match(/^Mega .+?( [XYZ])?$/);
+  if (mega) return `메가${name}${mega[1]?.trim() ?? ''}`;
+  return MISSING_KO_FORM_NAMES[enFormName] ?? enFormName;
+};
+
+// 워시로토무처럼 모습 이름에 포켓몬 이름이 들어 있으면 모습 이름만 쓴다
+export const getFormDisplayName = (
+  name: string,
+  form: { ko?: string | null; en?: string | null },
+  language: string,
+): string => {
+  const koName = form.ko || (form.en && getMissingKoFormName(name, form.en));
+  const formName = language === 'ko' ? koName : form.en;
+  if (!formName) return name;
+  return formName.includes(name) ? formName : `${name} (${formName})`;
 };
 
 // 포켓몬/종 데이터에서 현재 언어에 맞는 이름, 설명, 이미지를 추출
@@ -32,8 +65,19 @@ export const getLocalizedPokemonInfo = (
   pokemon: PokemonDetailType,
   species: PokemonSpecies,
   language: string,
+  form?: PokemonForm,
 ) => {
-  const name = species.names?.find((n) => n.language.name === language)?.name || pokemon.name;
+  const speciesName = findLocalizedName(species.names, language) || pokemon.name;
+  const name = form
+    ? getFormDisplayName(
+        speciesName,
+        {
+          ko: findFormName(form, 'ko'),
+          en: findFormName(form, 'en'),
+        },
+        language,
+      )
+    : speciesName;
   const description =
     species.flavor_text_entries
       ?.find((f) => f.language.name === language)
@@ -42,3 +86,8 @@ export const getLocalizedPokemonInfo = (
     pokemon.sprites?.other?.['official-artwork']?.front_default || pokemon.sprites?.front_default;
   return { name, description, image };
 };
+
+export const getTypeIconUrl = (type: string): string => `/images/pokemon-type-images/${type}.svg`;
+
+export const getSpriteUrl = (pokemonId: number | string): string =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`;

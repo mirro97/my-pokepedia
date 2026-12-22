@@ -11,8 +11,15 @@ import {
   fetchPokemonByType,
   fetchPokemonList,
   fetchPokemonSpecies,
+  getFormUrl,
 } from '@/lib/api';
-import type { EvolutionChain, PokemonAll, PokemonDetailType, PokemonSpecies } from '@/lib/types';
+import type {
+  EvolutionChain,
+  PokemonAll,
+  PokemonDetailType,
+  PokemonForm,
+  PokemonSpecies,
+} from '@/lib/types';
 import { extractIdFromUrl } from '@/lib/utils';
 
 export const usePokemon = (nameOrId?: string) =>
@@ -28,6 +35,15 @@ export const usePokemonSpecies = (nameOrId?: string) =>
     queryFn: () => fetchPokemonSpecies(nameOrId as string),
     enabled: !!nameOrId,
   });
+
+export const usePokemonForm = (pokemon?: PokemonDetailType) => {
+  const formUrl = pokemon && getFormUrl(pokemon);
+  return useQuery<PokemonForm>({
+    queryKey: ['pokemon-form', formUrl],
+    queryFn: () => fetchByUrl<PokemonForm>(formUrl as string),
+    enabled: !!formUrl,
+  });
+};
 
 export const usePokemonByType = (type?: string) =>
   useQuery({

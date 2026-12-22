@@ -10,23 +10,25 @@ import { useEvolutionChain } from '@/hooks/useQueries';
 import type {
   PokemonDetailType,
   PokemonFlavorTextEntry,
-  PokemonName,
+  PokemonForm,
   PokemonSpecies,
   PokemonType,
 } from '@/lib/types';
-import { getAnimatedSpriteUrl } from '@/lib/utils';
+import { getAnimatedSpriteUrl, getLocalizedPokemonInfo } from '@/lib/utils';
 import EvolutionBranch from './EvolutionBranch';
 import PokemonGenerationGallery from './PokemonGenerationGallery';
 import PokemonTypeLabel from './PokemonTypeLabel';
 
 interface PokemonDetailBoxProps {
   pokemonInfo: PokemonDetailType;
-  pokemonSpeciesInfo?: PokemonSpecies;
+  pokemonSpeciesInfo: PokemonSpecies;
+  pokemonFormInfo?: PokemonForm;
 }
 
 export default function PokemonDetailBox({
   pokemonInfo,
   pokemonSpeciesInfo,
+  pokemonFormInfo,
 }: PokemonDetailBoxProps) {
   const language = useLang();
   const translate = useDictionary();
@@ -36,13 +38,18 @@ export default function PokemonDetailBox({
     data: evolutionChainData,
     isLoading: isEvolutionLoading,
     isError: isEvolutionError,
-  } = useEvolutionChain(pokemonSpeciesInfo?.evolution_chain?.url);
+  } = useEvolutionChain(pokemonSpeciesInfo.evolution_chain?.url);
 
   const localizedFlavorTexts: PokemonFlavorTextEntry[] = useLocalizedList(
-    pokemonSpeciesInfo?.flavor_text_entries,
+    pokemonSpeciesInfo.flavor_text_entries,
   );
-  const localizedNames: PokemonName[] = useLocalizedList(pokemonSpeciesInfo?.names);
-  const genus = pokemonSpeciesInfo?.genera.find(
+  const { name } = getLocalizedPokemonInfo(
+    pokemonInfo,
+    pokemonSpeciesInfo,
+    language,
+    pokemonFormInfo,
+  );
+  const genus = pokemonSpeciesInfo.genera.find(
     (genera) => genera.language.name === language,
   )?.genus;
 
@@ -53,8 +60,8 @@ export default function PokemonDetailBox({
           <LazyLoadImage src={spriteUrl} width={120} height={120} />
         </div>
       </div>
-      <span className="font-bold text-muted"># {pokemonInfo?.id}</span>
-      <span className="text-2xl font-bold">{localizedNames[0]?.name}</span>
+      <span className="font-bold text-muted"># {pokemonSpeciesInfo.id}</span>
+      <span className="text-2xl font-bold">{name}</span>
       <div className="flex w-full justify-center group is-tab mt-3">
         {pokemonInfo?.types.map((type: PokemonType) => (
           <PokemonTypeLabel key={type.type.name} typeData={type} />

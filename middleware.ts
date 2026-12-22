@@ -1,7 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-
-const LOCALES = ['ko', 'en'];
-const DEFAULT_LOCALE = 'ko';
+import { type NextRequest, NextResponse } from 'next/server';
+import { defaultLocale, isLocale, locales } from '@/lib/i18n/config';
 
 function getLocaleFromHeaders(request: NextRequest): string {
   const acceptLanguage = request.headers.get('accept-language') || '';
@@ -10,11 +8,11 @@ function getLocaleFromHeaders(request: NextRequest): string {
     .map((lang) => lang.split(';')[0].trim().substring(0, 2).toLowerCase());
 
   for (const lang of preferred) {
-    if (LOCALES.includes(lang)) {
+    if (isLocale(lang)) {
       return lang;
     }
   }
-  return DEFAULT_LOCALE;
+  return defaultLocale;
 }
 
 export function middleware(request: NextRequest) {
@@ -32,8 +30,8 @@ export function middleware(request: NextRequest) {
   }
 
   // Check if pathname already has a locale prefix
-  const pathnameHasLocale = LOCALES.some(
-    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
+  const pathnameHasLocale = locales.some(
+    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
   );
 
   if (pathnameHasLocale) {

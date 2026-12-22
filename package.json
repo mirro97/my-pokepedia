@@ -9,10 +9,12 @@
     "preview": "npx @cloudflare/next-on-pages && npx wrangler pages dev .vercel/output/static",
     "deploy": "npx @cloudflare/next-on-pages",
     "generate-names": "tsx scripts/generate-pokemon-names.ts",
-    "format": "biome format --write ./src",
-    "lint": "biome lint ./src",
-    "check": "biome check --write ./src",
-    "check:ci": "biome check ./src"
+    "generate-data": "tsx scripts/generate-pokedex-data.ts",
+    "check-data": "tsx scripts/check-pokedex-data.ts",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "check": "biome check --write",
+    "check:ci": "biome check"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

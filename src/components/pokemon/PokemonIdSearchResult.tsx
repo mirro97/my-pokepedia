@@ -38,12 +38,10 @@ export default function PokemonIdSearchResult({
   if (status === 'success') {
     return (
       <PokemonGrid>
-        {pages.map((group, index) => (
-          <PokemonCard
-            key={index}
-            pokemonIndex={'name' in group ? group.name : (group.results?.[0]?.name ?? '')}
-          />
-        ))}
+        {pages.map((group) => {
+          const name = 'name' in group ? group.name : (group.results?.[0]?.name ?? '');
+          return <PokemonCard key={name} pokemonIndex={name} />;
+        })}
       </PokemonGrid>
     );
   }

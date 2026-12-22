@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import PokemonTypeExplorer from '@/components/pokemon/PokemonTypeExplorer';
-import { POKEMON_TYPE_LABELS_KO } from '@/constants/pokemon';
 import { SITE_URL } from '@/constants/site';
+import { getTypeLabel } from '@/lib/typeChart';
 
 export const runtime = 'edge';
 
@@ -12,15 +12,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: language, type } = await params;
   const isKo = language === 'ko';
-  const typeName = isKo ? (POKEMON_TYPE_LABELS_KO[type] ?? type) : type;
+  const typeName = getTypeLabel(type, language);
 
   const title = isKo
     ? `${typeName} 타입 포켓몬 - 포켓몬 도감`
-    : `${type.charAt(0).toUpperCase() + type.slice(1)} Type Pokemon - Pokedex`;
+    : `${typeName} Type Pokemon - Pokedex`;
 
   const description = isKo
     ? `${typeName} 타입 포켓몬 목록을 확인하세요.`
-    : `Browse all ${type} type Pokemon.`;
+    : `Browse all ${typeName} type Pokemon.`;
 
   return {
     title,

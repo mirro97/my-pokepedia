@@ -5,12 +5,12 @@ import Header from '@/components/layout/Header';
 import SetHtmlLang from '@/components/layout/SetHtmlLang';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import QueryProvider from '@/components/providers/QueryProvider';
-import type { Locale } from '@/lib/i18n/config';
+import { TOTAL_POKEMON } from '@/constants/pokemon';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 
 export const metadata: Metadata = {
   title: '나만의 포켓몬 도감',
-  description: '1025종 포켓몬의 정보, 타입, 진화, 스프라이트를 확인하세요.',
+  description: `${TOTAL_POKEMON}종 포켓몬의 정보, 타입, 진화, 스프라이트를 확인하세요.`,
   other: {
     'google-adsense-account': 'ca-pub-3873060133678296',
   },
@@ -24,7 +24,7 @@ export default async function LangLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang: language } = await params;
-  const dictionary = await getDictionary(language as Locale);
+  const dictionary = await getDictionary(language);
 
   return (
     <>

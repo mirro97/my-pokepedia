@@ -1,0 +1,104 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useDictionary } from '@/components/providers/DictionaryProvider';
+import TypeIcon from '@/components/type/TypeIcon';
+import TypeMatchupSection from '@/components/type/TypeMatchupSection';
+import TypePopularSection from '@/components/type/TypePopularSection';
+import type { PokemonTypeName } from '@/constants/pokemon';
+import { LATEST_TYPE_ERA_ID, TYPE_ERAS, TYPE_LEGACY_DAMAGE_CLASS } from '@/constants/typeChart';
+import { TYPE_GUIDES } from '@/constants/typeGuide';
+import { useLang } from '@/hooks/useLang';
+import { getTypeLabel, isTypeInEra } from '@/lib/typeChart';
+
+const ERA_LABELS = {
+  gen1: { name: 'typeGuideEraGen1', games: 'typeGuideEraGen1Games' },
+  gen2to5: { name: 'typeGuideEraGen2to5', games: 'typeGuideEraGen2to5Games' },
+  gen6plus: { name: 'typeGuideEraGen6plus', games: 'typeGuideEraGen6plusGames' },
+} as const;
+
+const ROLE_LABELS = {
+  attack: 'typeGuideRoleAttack',
+  defense: 'typeGuideRoleDefense',
+  balance: 'typeGuideRoleBalance',
+} as const;
+
+interface TypeGuideDetailProps {
+  type: PokemonTypeName;
+}
+
+export default function TypeGuideDetail({ type }: TypeGuideDetailProps) {
+  const language = useLang();
+  const translate = useDictionary();
+  const era = useSearchParams().get('era');
+  const eraId =
+    TYPE_ERAS.find(({ id }) => id === era && isTypeInEra(type, id))?.id ?? LATEST_TYPE_ERA_ID;
+  const guide = TYPE_GUIDES[type];
+  const legacyClass = TYPE_LEGACY_DAMAGE_CLASS[type];
+
+  return (
+    <div className="w-full max-w-screen-lg mx-auto py-24 px-4 sm:px-12 flex-1 space-y-8">
+      <Link href={`/${language}/types`} className="text-brand font-semibold">
+        ← {translate('typeGuideBack')}
+      </Link>
+
+      <div>
+        <div className="flex items-center gap-3">
+          <TypeIcon type={type} />
+          <h1 className="text-2xl font-bold">{getTypeLabel(type, language)}</h1>
+        </div>
+        <div className="mt-4 text-lg font-semibold break-keep">{guide.summary[language]}</div>
+        <ul className="mt-3 pl-5 list-disc space-y-1 break-keep">
+          <li>
+            {translate('typeGuideRole')}: <b>{translate(ROLE_LABELS[guide.role])}</b>.{' '}
+            {translate('typeGuideRoleNote')}
+          </li>
+          {guide.traits.map((trait) => (
+            <li key={trait.en}>{trait[language]}</li>
+          ))}
+          {legacyClass && (
+            <li>
+              {translate(
+                legacyClass === 'physical' ? 'typeGuideLegacyPhysical' : 'typeGuideLegacySpecial',
+              )}
+            </li>
+          )}
+        </ul>
+        <div className="mt-3 text-sm text-brand">{translate('typeGuideLatestBasis')}</div>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-md divide-y divide-solid divide-header-border">
+        <fieldset className="grid grid-cols-3">
+          <legend className="sr-only">{translate('typeGuideEra')}</legend>
+          {TYPE_ERAS.map((era) => (
+            <button
+              key={era.id}
+              type="button"
+              disabled={!isTypeInEra(type, era.id)}
+              aria-pressed={era.id === eraId}
+              onClick={() => window.history.replaceState(null, '', `?era=${era.id}`)}
+              className={`flex flex-col items-center px-2 py-4 border-solid border-b-[3px] break-keep disabled:opacity-40 disabled:cursor-not-allowed ${
+                era.id === eraId
+                  ? 'border-brand text-brand'
+                  : 'border-transparent hover:border-header-border'
+              }`}
+            >
+              <span className="font-bold">{translate(ERA_LABELS[era.id].name)}</span>
+              <span className="mt-1 text-xs">{translate(ERA_LABELS[era.id].games)}</span>
+            </button>
+          ))}
+        </fieldset>
+        <TypeMatchupSection type={type} eraId={eraId} />
+        <TypePopularSection type={type} eraId={eraId} />
+      </div>
+
+      <Link
+        href={`/${language}/pokemon/type/${type}`}
+        className="w-fit mx-auto text-white bg-accent py-3 px-6 rounded-lg hover:bg-accent-hover"
+      >
+        {translate('typeGuideViewPokemon')}
+      </Link>
+    </div>
+  );
+}

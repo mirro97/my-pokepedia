@@ -1,9 +1,9 @@
-import { fileURLToPath } from "url";
-import path from "path";
-import fs from "fs";
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE_URL = "https://pokeapi.co/api/v2";
+const BASE_URL = 'https://pokeapi.co/api/v2';
 
 async function fetchTotalCount(): Promise<number> {
   const res = await fetch(`${BASE_URL}/pokemon-species?limit=1`);
@@ -18,7 +18,7 @@ async function fetchKoreanName(id: number, retries = 3): Promise<string | null> 
       if (!res.ok) return null;
       const data = await res.json();
       const koEntry = data.names.find(
-        (n: { language: { name: string }; name: string }) => n.language.name === "ko"
+        (n: { language: { name: string }; name: string }) => n.language.name === 'ko',
       );
       return koEntry?.name ?? null;
     } catch {
@@ -39,15 +39,12 @@ async function main() {
   const BATCH_SIZE = 20;
 
   for (let i = 1; i <= total; i += BATCH_SIZE) {
-    const batch = Array.from(
-      { length: Math.min(BATCH_SIZE, total - i + 1) },
-      (_, idx) => i + idx
-    );
+    const batch = Array.from({ length: Math.min(BATCH_SIZE, total - i + 1) }, (_, idx) => i + idx);
     const results = await Promise.all(
       batch.map(async (id) => {
         const name = await fetchKoreanName(id);
         return { id, name };
-      })
+      }),
     );
     for (const { id, name } of results) {
       if (name) {
@@ -58,14 +55,14 @@ async function main() {
   }
 
   const output = `// 자동 생성됨 — npm run generate-names
-// 생성일: ${new Date().toISOString().split("T")[0]}
+// 생성일: ${new Date().toISOString().split('T')[0]}
 // 총 ${Object.keys(names).length}개 포켓몬
 
 export const POKEMON_NAMES_KO: Record<number, string> = ${JSON.stringify(names, null, 2)};
 `;
 
-  const outPath = path.resolve(__dirname, "../src/constants/pokemonNames.ts");
-  fs.writeFileSync(outPath, output, "utf-8");
+  const outPath = path.resolve(__dirname, '../src/constants/pokemonNames.ts');
+  fs.writeFileSync(outPath, output, 'utf-8');
   console.log(`\nDone! Written to ${outPath}`);
 }
 
