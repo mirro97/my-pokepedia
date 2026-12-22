@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
-import PokemonTypeNav from '@/components/pokemon/PokemonTypeNav';
+import StickyTypeFilter from '@/components/pokemon/StickyTypeFilter';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import { useLang } from '@/hooks/useLang';
 import { usePokemonByType } from '@/hooks/useQueries';
@@ -33,11 +33,12 @@ export default function PokemonTypeExplorer({ type }: PokemonTypeExplorerProps) 
   const allPokemon = typedPokemonList?.pokemon ?? [];
 
   return (
-    <div className="pb-20 pt-6 md:pt-8">
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">
-        {getTypeLabel(type, language)} {translate('pokemon')}
-      </h1>
-      <PokemonTypeNav selectedType={type} />
+    <div className="pb-20 pt-2 md:pt-5">
+      <StickyTypeFilter selectedType={type}>
+        <h1 className="truncate text-xl font-bold leading-tight tracking-tight">
+          {getTypeLabel(type, language)} {translate('pokemon')}
+        </h1>
+      </StickyTypeFilter>
       <PokemonGrid
         isLoading={isLoading}
         sentinelRef={visibleCount < allPokemon.length ? sentinelRef : undefined}

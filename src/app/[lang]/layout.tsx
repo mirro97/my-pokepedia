@@ -47,7 +47,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <SetHtmlLang language={language} />
       <QueryProvider>
         <DictionaryProvider dictionary={dictionary}>
-          <div className="flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col overflow-x-clip">
             <Header />
             <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 md:px-7">{children}</main>
             <Footer language={language} />

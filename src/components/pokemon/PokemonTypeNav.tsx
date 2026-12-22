@@ -14,19 +14,22 @@ const scrollToSelected = (link: HTMLAnchorElement | null) => {
   nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
 };
 
+const LAYOUT_CLASS_NAMES = {
+  row: 'scrollbar-hidden relative -mx-4 flex overflow-x-auto px-3 py-1 md:-mx-1.5 md:flex-wrap lg:justify-between md:overflow-visible md:px-0',
+  grid: '-mx-1.5 grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9',
+};
+
 interface PokemonTypeNavProps {
   selectedType?: string;
+  layout: keyof typeof LAYOUT_CLASS_NAMES;
 }
 
-export default function PokemonTypeNav({ selectedType }: PokemonTypeNavProps) {
+export default function PokemonTypeNav({ selectedType, layout }: PokemonTypeNavProps) {
   const language = useLang();
   const translate = useDictionary();
 
   return (
-    <nav
-      aria-label={translate('typeFilter')}
-      className="scrollbar-hidden relative -mx-4 mb-6 mt-3 flex gap-1 overflow-x-auto px-3 py-1 md:-mx-1.5 md:mb-8 md:flex-wrap lg:justify-between md:overflow-visible md:px-0"
-    >
+    <nav aria-label={translate('typeFilter')} className={`gap-1 ${LAYOUT_CLASS_NAMES[layout]}`}>
       {POKEMON_TYPE_LIST.map((type) => (
         // 고른 속성을 다시 누르면 전체 목록으로 돌아간다
         <Link

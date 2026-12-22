@@ -45,7 +45,7 @@ export default function TypeGuideDetail({ type }: TypeGuideDetailProps) {
 
       <div className="mb-3 mt-5 flex items-center gap-2">
         <TypeIcon type={type} className="size-11 text-type" />
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight">
+        <h1 className="text-xl font-bold leading-tight tracking-tight">
           {getTypeLabel(type, language)}
         </h1>
       </div>

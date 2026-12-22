@@ -6,7 +6,7 @@ import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
 import PokemonIdSearchResult from '@/components/pokemon/PokemonIdSearchResult';
 import PokemonNameSearchResult from '@/components/pokemon/PokemonNameSearchResult';
-import PokemonTypeNav from '@/components/pokemon/PokemonTypeNav';
+import StickyTypeFilter from '@/components/pokemon/StickyTypeFilter';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import SearchInput from '@/components/ui/SearchInput';
 import { usePokemonSearch } from '@/hooks/usePokemonSearch';
@@ -41,15 +41,21 @@ export default function PokemonExplorer() {
     if (isSentinelVisible && hasNextPage && !searchQuery) fetchNextPage();
   }, [isSentinelVisible, fetchNextPage, hasNextPage, searchQuery]);
 
+  // 목록을 내린 채 검색해도 결과를 처음부터 보여 준다
+  useEffect(() => {
+    if (searchQuery) window.scrollTo(0, 0);
+  }, [searchQuery]);
+
   return (
-    <div className="pb-20 pt-4 md:pt-7">
-      <SearchInput
-        value={searchInput}
-        onChange={setSearchInput}
-        onSearch={handleImmediateSearch}
-        placeholder={translate('searchPokemonPlaceholder')}
-      />
-      <PokemonTypeNav />
+    <div className="pb-20 pt-2 md:pt-5">
+      <StickyTypeFilter>
+        <SearchInput
+          value={searchInput}
+          onChange={setSearchInput}
+          onSearch={handleImmediateSearch}
+          placeholder={translate('searchPokemonPlaceholder')}
+        />
+      </StickyTypeFilter>
       {!searchQuery && (
         <PokemonGrid isLoading={listStatus === 'pending'} sentinelRef={sentinelRef}>
           {pokemonListData?.pages.flatMap((group) =>

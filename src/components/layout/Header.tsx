@@ -35,7 +35,7 @@ export default function Header() {
             {translate('typeGuide')}
           </Link>
         </nav>
-        <div className="ml-auto flex gap-3 text-sm font-medium text-muted-foreground md:gap-5">
+        <div className="ml-auto flex items-center gap-4 text-sm font-medium text-muted-foreground md:gap-5">
           <ThemeToggle />
           <button
             type="button"
