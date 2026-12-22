@@ -5,8 +5,17 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 import { useLang } from '@/hooks/useLang';
 import { useLocalizedList } from '@/hooks/useLocalizedList';
 import { usePokemon, usePokemonSpecies } from '@/hooks/useQueries';
-import type { EvolutionChainLink, PokemonName } from '@/lib/types';
+import type { EvolutionChainLink, EvolutionDetail, PokemonName } from '@/lib/types';
 import { extractIdFromUrl } from '@/lib/utils';
+
+const getEvolutionConditions = (details: EvolutionDetail[]): string[] => {
+  const conditions = details.map((detail) =>
+    [detail.min_level && `Lv ${detail.min_level}`, detail.trigger?.name === 'trade' && 'Trade']
+      .filter(Boolean)
+      .join(' '),
+  );
+  return [...new Set(conditions.filter(Boolean))];
+};
 
 interface EvolutionBranchProps {
   evolutionLink: EvolutionChainLink;
@@ -19,6 +28,7 @@ export default function EvolutionBranch({ evolutionLink }: EvolutionBranchProps)
   const { data: speciesData } = usePokemonSpecies(species.name);
   const localizedNames = useLocalizedList(speciesData?.names) as PokemonName[];
 
+  const evolutionConditions = getEvolutionConditions(evolutionDetails);
   const pokemonId = pokemonData?.id ?? extractIdFromUrl(species.url);
 
   return (
@@ -35,13 +45,10 @@ export default function EvolutionBranch({ evolutionLink }: EvolutionBranchProps)
           </span>
         </div>
       </Link>
-      {evolutionDetails.length > 0 && (
+      {evolutionConditions.length > 0 && (
         <div className="text-xs text-gray-500 mt-1">
-          {evolutionDetails.map((detail, index) => (
-            <span key={index}>
-              {detail.min_level ? `Lv ${detail.min_level}` : ''}
-              {detail.trigger?.name === 'trade' && 'Trade'}
-            </span>
+          {evolutionConditions.map((condition) => (
+            <span key={condition}>{condition}</span>
           ))}
         </div>
       )}

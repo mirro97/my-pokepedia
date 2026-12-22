@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import type { PokemonTypeName } from '@/constants/pokemon';
+import { POKEMON_TYPE_BG, type PokemonTypeName } from '@/constants/pokemon';
 import { LATEST_TYPE_ERA_ID, type TypeEraId } from '@/constants/typeChart';
 import type { Locale } from '@/lib/i18n/config';
-import { getTypeLabel, getTypeLabelClassName } from '@/lib/typeChart';
+import { getTypeLabel } from '@/lib/typeChart';
 
 interface TypeChipProps {
   type: PokemonTypeName;
@@ -14,7 +14,7 @@ export default function TypeChip({ type, language, eraId }: TypeChipProps) {
   return (
     <Link
       href={`/${language}/types/${type}${eraId === LATEST_TYPE_ERA_ID ? '' : `?era=${eraId}`}`}
-      className={`inline-flex items-center px-3 py-3px text-sm font-semibold ${getTypeLabelClassName(type)}`}
+      className={`type-label inline-flex items-center px-3 py-3px text-sm font-semibold ${POKEMON_TYPE_BG[type]}`}
     >
       <img src={`/images/pokemon-type-images/${type}.svg`} alt="" width={18} className="mr-1" />
       {getTypeLabel(type, language)}

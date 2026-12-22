@@ -1,3 +1,4 @@
+import { ApiError } from '@/lib/api';
 import type { PokemonDetailType, PokemonSpecies } from '@/lib/types';
 
 // PokeAPI URL에서 포켓몬 ID 추출
@@ -22,10 +23,8 @@ export const hasAnimatedSprite = (pokemon?: PokemonDetailType): boolean => {
 export const isNumericOnly = (value: string): boolean => /^\d+$/.test(value);
 
 // 에러 객체에서 HTTP 상태 코드 추출
-export const getErrorStatus = (error: unknown): number | undefined => {
-  if (!error || typeof error !== 'object') return undefined;
-  return (error as { response?: { status?: number } }).response?.status;
-};
+export const getErrorStatus = (error: unknown): number | undefined =>
+  error instanceof ApiError ? error.status : undefined;
 
 // 포켓몬/종 데이터에서 현재 언어에 맞는 이름, 설명, 이미지를 추출
 export const getLocalizedPokemonInfo = (

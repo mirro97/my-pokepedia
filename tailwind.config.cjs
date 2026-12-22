@@ -38,7 +38,7 @@ module.exports = {
         "type-shadow": "#4b4f71",
 
         // UI 시맨틱 색상
-        brand: "#5A7C88",
+        brand: "#527480",
         accent: "#e3695ce9",
         "accent-hover": "#e65e4fe9",
         muted: "#99B2B9",

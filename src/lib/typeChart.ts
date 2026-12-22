@@ -1,5 +1,4 @@
 import {
-  POKEMON_TYPE_BG,
   POKEMON_TYPE_LABELS_KO,
   POKEMON_TYPE_LIST,
   type PokemonTypeName,
@@ -78,11 +77,3 @@ export const getTypeLabel = (type: string, language: string): string =>
   language === 'ko'
     ? (POKEMON_TYPE_LABELS_KO[type] ?? type)
     : type.charAt(0).toUpperCase() + type.slice(1);
-
-const WHITE_LABEL_TYPES = ['poison', 'ghost', 'dragon', 'dark', 'shadow'];
-
-// 타입 라벨 클래스. 밝은 배경에서도 글자가 읽히도록 글자색을 나눈다
-export const getTypeLabelClassName = (type: string): string =>
-  `type-label ${POKEMON_TYPE_BG[type] ?? ''} ${
-    WHITE_LABEL_TYPES.includes(type) ? 'text-white' : 'text-black'
-  }`;

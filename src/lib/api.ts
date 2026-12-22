@@ -7,10 +7,19 @@ import type {
 
 const POKEAPI_BASE = 'https://pokeapi.co/api/v2';
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function fetchApi<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, options);
   if (!res.ok) {
-    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
+    throw new ApiError(`Failed to fetch ${url}: ${res.status} ${res.statusText}`, res.status);
   }
   return res.json();
 }
