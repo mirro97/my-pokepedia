@@ -4,6 +4,7 @@ import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import Button from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 import type { PokemonDetailType } from '@/lib/types';
 import { getErrorStatus } from '@/lib/utils';
 
@@ -22,16 +23,19 @@ export default function PokemonIdSearchResult({
 }: PokemonIdSearchResultProps) {
   const translate = useDictionary();
 
-  if (status === 'pending') return <p>{translate('searching')}</p>;
+  if (status === 'pending') return <PokemonGrid isLoading />;
 
   if (status === 'error') {
+    const isNotFound = getErrorStatus(error) === 404;
     return (
-      <div className="flex flex-col items-center">
-        <p className="mb-14">
-          {getErrorStatus(error) === 404 ? translate('noResults') : translate('searchFailed')}
-        </p>
-        <Button onClick={onReset}>{translate('searchAll')}</Button>
-      </div>
+      <EmptyState
+        title={translate(isNotFound ? 'noResults' : 'searchFailed')}
+        description={translate(isNotFound ? 'noResultsHint' : 'searchFailedHint')}
+      >
+        <Button variant="outline" onClick={onReset}>
+          {translate('searchAll')}
+        </Button>
+      </EmptyState>
     );
   }
 

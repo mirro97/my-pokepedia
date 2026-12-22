@@ -1,23 +1,27 @@
 'use client';
 
-import { LazyLoadImage } from 'react-lazy-load-image-component';
+import Link from 'next/link';
+import { useState } from 'react';
+import PokemonDamageTaken from '@/components/pokemon/PokemonDamageTaken';
+import PokemonEvolution from '@/components/pokemon/PokemonEvolution';
+import PokemonGenerationGallery from '@/components/pokemon/PokemonGenerationGallery';
+import PokemonHoloCard from '@/components/pokemon/PokemonHoloCard';
+import PokemonStats from '@/components/pokemon/PokemonStats';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
-import Label from '@/components/ui/Label';
-import { POKEMON_IMAGE_KEYS } from '@/constants/pokemon';
+import BackLink from '@/components/ui/BackLink';
+import { getButtonClassName } from '@/components/ui/Button';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+import { TOTAL_POKEMON } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
-import { useLocalizedList } from '@/hooks/useLocalizedList';
-import { useEvolutionChain } from '@/hooks/useQueries';
-import type {
-  PokemonDetailType,
-  PokemonFlavorTextEntry,
-  PokemonForm,
-  PokemonSpecies,
-  PokemonType,
-} from '@/lib/types';
-import { getAnimatedSpriteUrl, getLocalizedPokemonInfo } from '@/lib/utils';
-import EvolutionBranch from './EvolutionBranch';
-import PokemonGenerationGallery from './PokemonGenerationGallery';
-import PokemonTypeLabel from './PokemonTypeLabel';
+import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
+import { getAnimatedSpriteUrl, getLocalizedPokemonInfo, type SpritePose } from '@/lib/utils';
+
+const POSES = [
+  { value: 'front_default', label: 'poseFront' },
+  { value: 'back_default', label: 'poseBack' },
+  { value: 'front_shiny', label: 'poseShiny' },
+  { value: 'front_female', label: 'poseFemale' },
+] as const satisfies { value: SpritePose; label: string }[];
 
 interface PokemonDetailBoxProps {
   pokemonInfo: PokemonDetailType;
@@ -32,18 +36,9 @@ export default function PokemonDetailBox({
 }: PokemonDetailBoxProps) {
   const language = useLang();
   const translate = useDictionary();
-  const spriteUrl = getAnimatedSpriteUrl(pokemonInfo);
+  const [pose, setPose] = useState<SpritePose>('front_default');
 
-  const {
-    data: evolutionChainData,
-    isLoading: isEvolutionLoading,
-    isError: isEvolutionError,
-  } = useEvolutionChain(pokemonSpeciesInfo.evolution_chain?.url);
-
-  const localizedFlavorTexts: PokemonFlavorTextEntry[] = useLocalizedList(
-    pokemonSpeciesInfo.flavor_text_entries,
-  );
-  const { name } = getLocalizedPokemonInfo(
+  const { name, description } = getLocalizedPokemonInfo(
     pokemonInfo,
     pokemonSpeciesInfo,
     language,
@@ -52,61 +47,80 @@ export default function PokemonDetailBox({
   const genus = pokemonSpeciesInfo.genera.find(
     (genera) => genera.language.name === language,
   )?.genus;
+  const number = pokemonSpeciesInfo.id;
+  const poseOptions = POSES.filter(({ value }) => getAnimatedSpriteUrl(pokemonInfo, value)).map(
+    ({ value, label }) => ({ value, label: translate(label) }),
+  );
 
   return (
-    <div className="flex flex-col p-10 items-center bg-white rounded-2xl shadow-xl">
-      <div className="p-9">
-        <div className="max-w-[180px]">
-          <LazyLoadImage src={spriteUrl} width={120} height={120} />
+    <div className="pb-20 pt-4">
+      <div className="mb-5 flex items-center justify-between">
+        <BackLink href={`/${language}`}>{translate('backToList')}</BackLink>
+        <nav className="-mr-3 flex gap-1">
+          {number > 1 && (
+            <Link
+              href={`/${language}/pokemon/${number - 1}`}
+              className={getButtonClassName('ghost')}
+            >
+              {translate('previous')}
+            </Link>
+          )}
+          {number < TOTAL_POKEMON && (
+            <Link
+              href={`/${language}/pokemon/${number + 1}`}
+              className={getButtonClassName('ghost')}
+            >
+              {translate('next')}
+            </Link>
+          )}
+        </nav>
+      </div>
+
+      <div className="grid items-start gap-9 md:grid-cols-[300px_minmax(0,1fr)] md:gap-10 lg:gap-14">
+        <div className="mx-auto w-full max-w-[280px] md:sticky md:top-7 md:max-w-none">
+          <PokemonHoloCard
+            size="detail"
+            name={name}
+            number={number}
+            types={pokemonInfo.types}
+            spriteUrl={getAnimatedSpriteUrl(pokemonInfo, pose)}
+          />
+          {poseOptions.length > 1 && (
+            <div className="mt-4">
+              <SegmentedControl
+                label={translate('pose')}
+                options={poseOptions}
+                value={pose}
+                onChange={setPose}
+              />
+            </div>
+          )}
         </div>
-      </div>
-      <span className="font-bold text-muted"># {pokemonSpeciesInfo.id}</span>
-      <span className="text-2xl font-bold">{name}</span>
-      <div className="flex w-full justify-center group is-tab mt-3">
-        {pokemonInfo?.types.map((type: PokemonType) => (
-          <PokemonTypeLabel key={type.type.name} typeData={type} />
-        ))}
-      </div>
-      <div className="mt-3 text-lg font-bold text-muted">{genus}</div>
-      <div className="mt-3 text-center">
-        <span>{localizedFlavorTexts[0]?.flavor_text}</span>
-      </div>
-      <div className="flex mt-10">
-        <div className="flex flex-col items-center mr-5">
-          <Label text={translate('height')} />
-          <span className="mt-3">{pokemonInfo?.height / 10} m</span>
+
+        <div>
+          <h1 className="break-keep text-[28px] font-bold leading-tight tracking-tight md:text-[34px]">
+            {name}
+          </h1>
+          <p className="mt-1.5 text-muted-foreground">{genus}</p>
+          <p className="mt-5 max-w-[32em] break-keep text-base leading-relaxed">{description}</p>
+          <dl className="mt-6 flex gap-11">
+            <div>
+              <dt className="text-sm text-muted-foreground">{translate('height')}</dt>
+              <dd className="text-base font-semibold">{pokemonInfo.height / 10}m</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted-foreground">{translate('weight')}</dt>
+              <dd className="text-base font-semibold">{pokemonInfo.weight / 10}kg</dd>
+            </div>
+          </dl>
+          <PokemonStats stats={pokemonInfo.stats} />
+          <PokemonDamageTaken types={pokemonInfo.types} />
+          <PokemonEvolution
+            chainUrl={pokemonSpeciesInfo.evolution_chain?.url}
+            currentSpecies={pokemonSpeciesInfo.name}
+          />
+          <PokemonGenerationGallery versions={pokemonInfo.sprites.versions} />
         </div>
-        <div className="flex flex-col items-center">
-          <Label text={translate('weight')} />
-          <span className="mt-3">{pokemonInfo?.weight / 10} kg</span>
-        </div>
-      </div>
-      <div className="mt-10 max-w-3xl w-full flex flex-wrap justify-around">
-        {POKEMON_IMAGE_KEYS.map(
-          (imageKey) =>
-            pokemonInfo?.sprites[imageKey] && (
-              <div
-                key={imageKey}
-                className="shadow-sm hover:shadow-md hover:animate-pulse rounded-md mb-7"
-              >
-                <LazyLoadImage src={pokemonInfo?.sprites[imageKey]} alt={imageKey} />
-              </div>
-            ),
-        )}
-      </div>
-      <div className="mt-10">
-        <Label text={translate('evolutionForm')} />
-        {isEvolutionLoading && <p>{translate('loadingEvolutionChain')}</p>}
-        {isEvolutionError && <p>{translate('failedToLoadEvolutionChain')}</p>}
-        {evolutionChainData?.chain && (
-          <div className="flex justify-center p-4">
-            <EvolutionBranch evolutionLink={evolutionChainData.chain} />
-          </div>
-        )}
-      </div>
-      <div className="mt-10">
-        <Label text={translate('pokemonAppearanceTransformationBySeries')} />
-        <PokemonGenerationGallery {...pokemonInfo?.sprites?.versions} />
       </div>
     </div>
   );

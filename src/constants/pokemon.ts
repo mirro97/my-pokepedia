@@ -46,62 +46,33 @@ export const POKEMON_TYPE_LABELS_KO: Record<string, string> = {
   shadow: '다크',
 };
 
-export const POKEMON_TYPE_BG: Record<string, string> = {
-  normal: 'bg-type-normal',
-  fighting: 'bg-type-fighting',
-  flying: 'bg-type-flying',
-  poison: 'bg-type-poison',
-  ground: 'bg-type-ground',
-  rock: 'bg-type-rock',
-  bug: 'bg-type-bug',
-  ghost: 'bg-type-ghost',
-  steel: 'bg-type-steel',
-  fire: 'bg-type-fire',
-  water: 'bg-type-water',
-  grass: 'bg-type-grass',
-  electric: 'bg-type-electric',
-  psychic: 'bg-type-psychic',
-  ice: 'bg-type-ice',
-  dragon: 'bg-type-dragon',
-  dark: 'bg-type-dark',
-  fairy: 'bg-type-fairy',
-  unknown: 'bg-type-unknown',
-  shadow: 'bg-type-shadow',
-};
+interface PokemonTypeColor {
+  lightness: number;
+  chroma: number;
+  hue: number;
+}
 
-export const POKEMON_TYPE_TEXT: Record<string, string> = {
-  normal: 'text-type-normal',
-  fighting: 'text-type-fighting',
-  flying: 'text-type-flying',
-  poison: 'text-type-poison',
-  ground: 'text-type-ground',
-  rock: 'text-type-rock',
-  bug: 'text-type-bug',
-  ghost: 'text-type-ghost',
-  steel: 'text-type-steel',
-  fire: 'text-type-fire',
-  water: 'text-type-water',
-  grass: 'text-type-grass',
-  electric: 'text-type-electric',
-  psychic: 'text-type-psychic',
-  ice: 'text-type-ice',
-  dragon: 'text-type-dragon',
-  dark: 'text-type-dark',
-  fairy: 'text-type-fairy',
-  unknown: 'text-type-unknown',
-  shadow: 'text-type-shadow',
+// 속성 고유색을 oklch로 나눈 값. 카드 배경은 여기서 색상과 채도만 가져다 옅게 쓴다
+export const POKEMON_TYPE_COLORS: Record<PokemonTypeName, PokemonTypeColor> = {
+  normal: { lightness: 0.667, chroma: 0.001, hue: 286 }, // #949495
+  fighting: { lightness: 0.743, chroma: 0.133, hue: 71 }, // #E09C40
+  flying: { lightness: 0.805, chroma: 0.062, hue: 251 }, // #A2C3E7
+  poison: { lightness: 0.502, chroma: 0.115, hue: 305 }, // #735198
+  ground: { lightness: 0.594, chroma: 0.083, hue: 74 }, // #9C7743
+  rock: { lightness: 0.777, chroma: 0.064, hue: 101 }, // #BFB889
+  bug: { lightness: 0.691, chroma: 0.117, hue: 111 }, // #9FA244
+  ghost: { lightness: 0.452, chroma: 0.074, hue: 319 }, // #684870
+  steel: { lightness: 0.703, chroma: 0.079, hue: 230 }, // #69A9C7
+  fire: { lightness: 0.669, chroma: 0.162, hue: 41 }, // #e56c3e
+  water: { lightness: 0.609, chroma: 0.113, hue: 254 }, // #5185C5
+  grass: { lightness: 0.668, chroma: 0.151, hue: 137 }, // #66A945
+  electric: { lightness: 0.884, chroma: 0.153, hue: 97 }, // #F6D851
+  psychic: { lightness: 0.667, chroma: 0.143, hue: 13 }, // #DD6B7B
+  ice: { lightness: 0.789, chroma: 0.1, hue: 225 }, // #6DC8EB
+  dragon: { lightness: 0.504, chroma: 0.12, hue: 276 }, // #535CA8
+  dark: { lightness: 0.408, chroma: 0.004, hue: 39 }, // #4C4948
+  fairy: { lightness: 0.813, chroma: 0.061, hue: 331 }, // #DAB4D4
 };
-
-export const POKEMON_IMAGE_KEYS = [
-  'front_default',
-  'front_female',
-  'back_default',
-  'back_female',
-  'front_shiny',
-  'front_shiny_female',
-  'back_shiny',
-  'back_shiny_female',
-] as const;
 
 export type GenerationSection = {
   id:
@@ -132,11 +103,11 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
     items: [
       {
         id: 'red-blue',
-        title: { en: 'Pokémon Red & Blue', ko: '포켓몬스터 레드·블루' },
+        title: { en: 'Red & Blue', ko: '레드·블루' },
       },
       {
         id: 'yellow',
-        title: { en: 'Pokémon Yellow', ko: '포켓몬스터 옐로' },
+        title: { en: 'Yellow', ko: '옐로' },
       },
     ],
   },
@@ -146,15 +117,15 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
     items: [
       {
         id: 'crystal',
-        title: { en: 'Pokémon Crystal', ko: '포켓몬스터 크리스탈' },
+        title: { en: 'Crystal', ko: '크리스탈' },
       },
       {
         id: 'gold',
-        title: { en: 'Pokémon Gold·Silver', ko: '포켓몬스터 골드·실버' },
+        title: { en: 'Gold·Silver', ko: '골드·실버' },
       },
       {
         id: 'silver',
-        title: { en: 'Pokémon Silver', ko: '포켓몬스터 실버' },
+        title: { en: 'Silver', ko: '실버' },
       },
     ],
   },
@@ -164,18 +135,18 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
     items: [
       {
         id: 'emerald',
-        title: { en: 'Pokémon Emerald', ko: '포켓몬스터 에메랄드' },
+        title: { en: 'Emerald', ko: '에메랄드' },
       },
       {
         id: 'firered-leafgreen',
         title: {
-          en: 'Pokémon FireRed and LeafGreen',
-          ko: '포켓몬스터 파이어레드·리프그린',
+          en: 'FireRed and LeafGreen',
+          ko: '파이어레드·리프그린',
         },
       },
       {
         id: 'ruby-sapphire',
-        title: { en: 'Pokémon Ruby and Sapphire', ko: '포켓몬스터 루비·사파이어' },
+        title: { en: 'Ruby and Sapphire', ko: '루비·사파이어' },
       },
     ],
   },
@@ -186,20 +157,20 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
       {
         id: 'diamond-pearl',
         title: {
-          en: 'Pokémon Diamond·Pearl',
-          ko: '포켓몬스터 디아루가·펄기아',
+          en: 'Diamond·Pearl',
+          ko: '디아루가·펄기아',
         },
       },
       {
         id: 'heartgold-soulsilver',
         title: {
-          en: 'Pokémon HeartGold·SoulSilver',
-          ko: '포켓몬스터 하트골드·소울실버',
+          en: 'HeartGold·SoulSilver',
+          ko: '하트골드·소울실버',
         },
       },
       {
         id: 'platinum',
-        title: { en: 'Pokémon Platinum', ko: '포켓몬스터 기라티나' },
+        title: { en: 'Platinum', ko: '기라티나' },
       },
     ],
   },
@@ -209,7 +180,7 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
     items: [
       {
         id: 'black-white',
-        title: { en: 'Pokémon Black·White', ko: '포켓몬스터 블랙·화이트' },
+        title: { en: 'Black·White', ko: '블랙·화이트' },
       },
     ],
   },
@@ -220,13 +191,13 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
       {
         id: 'omegaruby-alphasapphire',
         title: {
-          en: 'Pokémon Omega Ruby·Alpha Sapphire',
-          ko: '포켓몬스터 오메가루비·알파사파이어',
+          en: 'Omega Ruby·Alpha Sapphire',
+          ko: '오메가루비·알파사파이어',
         },
       },
       {
         id: 'x-y',
-        title: { en: 'Pokémon X·Y', ko: '포켓몬스터 X·Y' },
+        title: { en: 'X·Y', ko: 'X·Y' },
       },
     ],
   },
@@ -236,7 +207,7 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
     items: [
       {
         id: 'ultra-sun-ultra-moon',
-        title: { en: 'Pokémon Ultra Sun·Ultra Moon', ko: '포켓몬스터 울트라썬·울트라문' },
+        title: { en: 'Ultra Sun·Ultra Moon', ko: '울트라썬·울트라문' },
       },
     ],
   },

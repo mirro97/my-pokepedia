@@ -4,6 +4,7 @@ import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import Button from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 import type { PokemonDetailType } from '@/lib/types';
 
 interface PokemonNameSearchResultProps {
@@ -21,14 +22,15 @@ export default function PokemonNameSearchResult({
 }: PokemonNameSearchResultProps) {
   const translate = useDictionary();
 
-  if (isLoading) return <p>{translate('searching')}</p>;
+  if (isLoading) return <PokemonGrid isLoading />;
 
   if (hasNoResults) {
     return (
-      <div className="flex flex-col items-center">
-        <p className="mb-14">{translate('noResults')}</p>
-        <Button onClick={onReset}>{translate('searchAll')}</Button>
-      </div>
+      <EmptyState title={translate('noResults')} description={translate('noResultsHint')}>
+        <Button variant="outline" onClick={onReset}>
+          {translate('searchAll')}
+        </Button>
+      </EmptyState>
     );
   }
 

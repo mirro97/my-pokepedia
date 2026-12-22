@@ -1,46 +1,48 @@
 'use client';
 
+import { useDictionary } from '@/components/providers/DictionaryProvider';
+import Section from '@/components/ui/Section';
 import { POKEMON_GENERATION_SECTIONS } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
 import type { PokemonVersionsGeneration } from '@/lib/types';
-import GenerationImageCard from './GenerationImageCard';
 
-export default function PokemonGenerationGallery(
-  generationImage: PokemonVersionsGeneration | undefined,
-) {
+interface PokemonGenerationGalleryProps {
+  versions?: PokemonVersionsGeneration;
+}
+
+export default function PokemonGenerationGallery({ versions }: PokemonGenerationGalleryProps) {
   const language = useLang();
+  const translate = useDictionary();
+
+  const sprites = POKEMON_GENERATION_SECTIONS.flatMap(({ id, label, items }) => {
+    const generation = versions?.[id] as Record<string, { front_default?: string }> | undefined;
+    return items.flatMap((item) => {
+      const src = generation?.[item.id]?.front_default;
+      return src ? [{ id: item.id, label: label[language], title: item.title[language], src }] : [];
+    });
+  });
+
+  // 8세대 이후에 나온 포켓몬은 시리즈별 도트가 없다
+  if (sprites.length === 0) return null;
 
   return (
-    <div className="mt-7">
-      {POKEMON_GENERATION_SECTIONS.map((section) => {
-        const sectionData = generationImage?.[section.id as keyof PokemonVersionsGeneration] as
-          | Record<string, { front_default?: string }>
-          | undefined;
-
-        const itemsWithSprites = section.items.filter(
-          (item) => !!sectionData?.[item.id]?.front_default,
-        );
-
-        if (!itemsWithSprites.length) return null;
-
-        return (
-          <div key={section.id} className="mb-7">
-            <span className="font-bold mb-2">
-              {language === 'en' ? section.label.en : section.label.ko}
-            </span>
-            <div className="flex flex-wrap">
-              {itemsWithSprites.map((item) => (
-                <GenerationImageCard
-                  key={item.id}
-                  enTitle={item.title.en}
-                  koTitle={item.title.ko}
-                  src={sectionData?.[item.id]?.front_default}
-                />
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <Section title={translate('pokemonAppearanceTransformationBySeries')}>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-2 gap-y-5 text-center text-[13px]">
+        {sprites.map((sprite) => (
+          <li key={sprite.id} className="flex flex-col items-center">
+            <img
+              src={sprite.src}
+              alt=""
+              width={96}
+              height={96}
+              loading="lazy"
+              className="pixelated size-24 object-contain"
+            />
+            <span className="break-keep font-medium">{sprite.title}</span>
+            <span className="text-muted-foreground">{sprite.label}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

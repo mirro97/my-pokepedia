@@ -2,71 +2,48 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import { useLang } from '@/hooks/useLang';
-import { useScrollPosition } from '@/hooks/useScrollPosition';
 
 export default function Header() {
   const language = useLang();
   const router = useRouter();
   const pathname = usePathname();
-  const scrollPosition = useScrollPosition();
   const translate = useDictionary();
   const isTypeGuide = pathname.startsWith(`/${language}/types`);
 
-  const handleLanguageChange = (newLanguage: string) => {
-    const newPath = pathname.replace(/^\/(ko|en)/, `/${newLanguage}`);
+  const handleLanguageChange = () => {
+    const newPath = pathname.replace(/^\/(ko|en)/, language === 'ko' ? '/en' : '/ko');
     router.push(`${newPath}${window.location.search}`);
   };
 
   return (
-    <header
-      className={`z-10 w-full px-4 sm:px-12 font-bold text-lg sm:text-xl md:text-2xl bg-white fixed ${
-        scrollPosition < 20 ? '' : 'border-solid border-b border-header-border'
-      }`}
-    >
-      <div className="pb-4 pt-5 flex items-center justify-between">
-        <Link href={`/${language}`} className="font-Tenada text-brand">
+    <header className="border-b">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 whitespace-nowrap px-4 md:gap-6 md:px-7">
+        <Link href={`/${language}`} className="pt-1 font-tenada text-lg font-bold md:text-2xl">
           {translate('myPokemonEncyclopedia')}
         </Link>
-        <nav
-          aria-label={translate('mainMenu')}
-          className="ml-4 sm:ml-8 mr-auto text-sm sm:text-base"
-        >
+        <nav aria-label={translate('mainMenu')}>
           <Link
             href={`/${language}/types`}
             aria-current={pathname === `/${language}/types` ? 'page' : isTypeGuide}
-            className={isTypeGuide ? 'text-brand' : 'text-muted'}
+            className={`font-medium hover:text-foreground ${
+              isTypeGuide ? 'text-foreground' : 'text-muted-foreground'
+            }`}
           >
             {translate('typeGuide')}
           </Link>
         </nav>
-        <div className="text-xs sm:text-sm items-center hidden sm:flex">
-          <img className="w-4 sm:w-5" src="/images/global.png" alt="다국어" />
+        <div className="ml-auto flex gap-3 text-sm font-medium text-muted-foreground md:gap-5">
+          <ThemeToggle />
           <button
             type="button"
-            onClick={() => handleLanguageChange('en')}
-            className={`${language === 'en' ? 'text-brand' : 'text-muted'} p-1 sm:p-2`}
+            lang={language === 'ko' ? 'en' : 'ko'}
+            onClick={handleLanguageChange}
+            className="hover:text-foreground"
           >
-            {translate('english')}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleLanguageChange('ko')}
-            className={`${language === 'ko' ? 'text-brand' : 'text-muted'} p-1 sm:p-2`}
-          >
-            {translate('korean')}
-          </button>
-        </div>
-        <div className="text-xs flex items-center sm:hidden">
-          <img className="w-4 sm:w-5" src="/images/global.png" alt="다국어" />
-          <button
-            type="button"
-            className="p-1 text-brand"
-            onClick={() => handleLanguageChange(language === 'ko' ? 'en' : 'ko')}
-          >
-            {translate('english')}
-            {translate('korean')}
+            {language === 'ko' ? 'English' : '한국어'}
           </button>
         </div>
       </div>

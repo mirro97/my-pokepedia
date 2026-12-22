@@ -41,21 +41,23 @@ export default async function TypeGuidePage({ params }: TypeGuidePageProps) {
   const dictionary = await getDictionary(language);
 
   return (
-    <div className="w-full max-w-screen-lg mx-auto py-24 px-4 sm:px-12 flex-1">
-      <h1 className="text-2xl font-bold">{dictionary.typeGuide}</h1>
-      <div className="mt-2">{dictionary.typeGuideDescription}</div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="pb-20 pt-6 md:pt-8">
+      <h1 className="text-[28px] font-bold leading-tight tracking-tight">{dictionary.typeGuide}</h1>
+      <p className="mt-1.5 break-keep text-muted-foreground">{dictionary.typeGuideDescription}</p>
+      <ul className="mt-5 grid gap-x-9 md:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
         {POKEMON_TYPE_LIST.map((type) => (
-          <li key={type}>
+          <li key={type} className="border-b">
             <Link
               href={`/${language}/types/${type}`}
-              className="h-full p-5 bg-white rounded-2xl shadow-md hover:shadow-lg"
+              className="flex h-full items-start gap-2.5 px-2 py-4 hover:bg-accent"
             >
-              <span className="flex items-center gap-3 text-lg font-bold">
-                <TypeIcon type={type} />
-                {getTypeLabel(type, language)}
+              <TypeIcon type={type} className="size-8 text-type" />
+              <span className="break-keep text-sm text-muted-foreground">
+                <span className="block text-base font-semibold text-foreground">
+                  {getTypeLabel(type, language)}
+                </span>
+                {TYPE_GUIDES[type].summary[language]}
               </span>
-              <span className="mt-3 text-sm">{TYPE_GUIDES[type].summary[language]}</span>
             </Link>
           </li>
         ))}

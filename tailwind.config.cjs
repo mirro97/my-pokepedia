@@ -1,51 +1,27 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
+  darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
       fontFamily: {
-        galmuri: ["Galmuri9"],
-        pretendard: ["Pretendard-Regular"],
-        Tenada: ["Tenada"],
-        GmarketSansMedium: ["GmarketSansMedium"],
+        galmuri: ["Galmuri9", "sans-serif"],
+        pretendard: ["Pretendard", "sans-serif"],
+        tenada: ["Tenada", "sans-serif"],
       },
-      padding: {
-        "3px": "3px",
-        "12px": "12px",
-        "16px": "16px",
-      },
+      // 값은 src/styles/global.css에서 테마별로 정한다
       colors: {
-        // 포켓몬 타입 색상
-        "type-normal": "#949495",
-        "type-fighting": "#E09C40",
-        "type-flying": "#A2C3E7",
-        "type-poison": "#735198",
-        "type-ground": "#9C7743",
-        "type-rock": "#BFB889",
-        "type-bug": "#9FA244",
-        "type-ghost": "#684870",
-        "type-steel": "#69A9C7",
-        "type-fire": "#e56c3e",
-        "type-water": "#5185C5",
-        "type-grass": "#66A945",
-        "type-electric": "#F6D851",
-        "type-psychic": "#DD6B7B",
-        "type-ice": "#6DC8EB",
-        "type-dragon": "#535CA8",
-        "type-dark": "#4C4948",
-        "type-fairy": "#DAB4D4",
-        "type-unknown": "#d5ec6d",
-        "type-shadow": "#4b4f71",
-
-        // UI 시맨틱 색상
-        brand: "#527480",
-        accent: "#e3695ce9",
-        "accent-hover": "#e65e4fe9",
-        muted: "#99B2B9",
-        surface: "#e9ecee",
-        "page-bg": "#f2f4f6",
-        foreground: "#3a3939",
-        "header-border": "#001b371a",
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        "muted-foreground": "var(--muted-foreground)",
+        card: "var(--card)",
+        accent: "var(--accent)",
+        selected: "var(--selected)",
+        border: "var(--border)",
+        input: "var(--input)",
+        ring: "var(--ring)",
+        // 어두운 테마에서는 악·고스트처럼 어두운 속성 색이 묻히지 않게 밝기만 올린다
+        type: "oklch(max(var(--type-lightness, 0.6), var(--type-min-lightness)) var(--type-chroma, 0) var(--type-hue, 0))",
       },
     },
   },

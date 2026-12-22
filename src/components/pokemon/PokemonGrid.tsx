@@ -1,17 +1,22 @@
-'use client';
+import type { ReactNode, Ref } from 'react';
+import PokemonCardSkeleton from '@/components/pokemon/PokemonCardSkeleton';
 
-import type React from 'react';
+const SKELETON_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 interface PokemonGridProps {
-  children: React.ReactNode;
-  sentinelRef?: React.Ref<HTMLDivElement>;
+  children?: ReactNode;
+  isLoading?: boolean;
+  sentinelRef?: Ref<HTMLDivElement>;
 }
 
-export default function PokemonGrid({ children, sentinelRef }: PokemonGridProps) {
+export default function PokemonGrid({ children, isLoading, sentinelRef }: PokemonGridProps) {
   return (
-    <div className="w-full mt-4 grid grid-cols-1 justify-items-center sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
-      {children}
-      {sentinelRef ? <div ref={sentinelRef} /> : null}
+    <div
+      aria-busy={isLoading}
+      className="grid w-full grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] md:gap-x-5 md:gap-y-6"
+    >
+      {isLoading ? SKELETON_KEYS.map((key) => <PokemonCardSkeleton key={key} />) : children}
+      {sentinelRef && <div ref={sentinelRef} className="col-span-full h-px" />}
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { useDictionary } from '@/components/providers/DictionaryProvider';
 import TypeIcon from '@/components/type/TypeIcon';
 import TypeMatchupSection from '@/components/type/TypeMatchupSection';
 import TypePopularSection from '@/components/type/TypePopularSection';
+import BackLink from '@/components/ui/BackLink';
+import { getButtonClassName } from '@/components/ui/Button';
 import type { PokemonTypeName } from '@/constants/pokemon';
 import { LATEST_TYPE_ERA_ID, TYPE_ERAS, TYPE_LEGACY_DAMAGE_CLASS } from '@/constants/typeChart';
 import { TYPE_GUIDES } from '@/constants/typeGuide';
@@ -38,64 +40,58 @@ export default function TypeGuideDetail({ type }: TypeGuideDetailProps) {
   const legacyClass = TYPE_LEGACY_DAMAGE_CLASS[type];
 
   return (
-    <div className="w-full max-w-screen-lg mx-auto py-24 px-4 sm:px-12 flex-1 space-y-8">
-      <Link href={`/${language}/types`} className="text-brand font-semibold">
-        ← {translate('typeGuideBack')}
-      </Link>
+    <div className="pb-20 pt-4">
+      <BackLink href={`/${language}/types`}>{translate('typeGuideBack')}</BackLink>
 
-      <div>
-        <div className="flex items-center gap-3">
-          <TypeIcon type={type} />
-          <h1 className="text-2xl font-bold">{getTypeLabel(type, language)}</h1>
-        </div>
-        <div className="mt-4 text-lg font-semibold break-keep">{guide.summary[language]}</div>
-        <ul className="mt-3 pl-5 list-disc space-y-1 break-keep">
+      <div className="mb-3 mt-5 flex items-center gap-2">
+        <TypeIcon type={type} className="size-11 text-type" />
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight">
+          {getTypeLabel(type, language)}
+        </h1>
+      </div>
+      <p className="max-w-[36em] break-keep text-lg font-medium">{guide.summary[language]}</p>
+      <ul className="mt-3 max-w-[44em] list-disc space-y-1.5 break-keep pl-4 text-muted-foreground">
+        <li>
+          {translate('typeGuideRole')}:{' '}
+          <b className="font-semibold text-foreground">{translate(ROLE_LABELS[guide.role])}</b>.{' '}
+          {translate('typeGuideRoleNote')}
+        </li>
+        {guide.traits.map((trait) => (
+          <li key={trait.en}>{trait[language]}</li>
+        ))}
+        {legacyClass && (
           <li>
-            {translate('typeGuideRole')}: <b>{translate(ROLE_LABELS[guide.role])}</b>.{' '}
-            {translate('typeGuideRoleNote')}
+            {translate(
+              legacyClass === 'physical' ? 'typeGuideLegacyPhysical' : 'typeGuideLegacySpecial',
+            )}
           </li>
-          {guide.traits.map((trait) => (
-            <li key={trait.en}>{trait[language]}</li>
-          ))}
-          {legacyClass && (
-            <li>
-              {translate(
-                legacyClass === 'physical' ? 'typeGuideLegacyPhysical' : 'typeGuideLegacySpecial',
-              )}
-            </li>
-          )}
-        </ul>
-        <div className="mt-3 text-sm text-brand">{translate('typeGuideLatestBasis')}</div>
-      </div>
+        )}
+      </ul>
+      <p className="mt-3 text-[13px] text-muted-foreground">{translate('typeGuideLatestBasis')}</p>
 
-      <div className="bg-white rounded-2xl shadow-md divide-y divide-solid divide-header-border">
-        <fieldset className="grid grid-cols-3">
-          <legend className="sr-only">{translate('typeGuideEra')}</legend>
-          {TYPE_ERAS.map((era) => (
-            <button
-              key={era.id}
-              type="button"
-              disabled={!isTypeInEra(type, era.id)}
-              aria-pressed={era.id === eraId}
-              onClick={() => window.history.replaceState(null, '', `?era=${era.id}`)}
-              className={`flex flex-col items-center px-2 py-4 border-solid border-b-[3px] break-keep disabled:opacity-40 disabled:cursor-not-allowed ${
-                era.id === eraId
-                  ? 'border-brand text-brand'
-                  : 'border-transparent hover:border-header-border'
-              }`}
-            >
-              <span className="font-bold">{translate(ERA_LABELS[era.id].name)}</span>
-              <span className="mt-1 text-xs">{translate(ERA_LABELS[era.id].games)}</span>
-            </button>
-          ))}
-        </fieldset>
-        <TypeMatchupSection type={type} eraId={eraId} />
-        <TypePopularSection type={type} eraId={eraId} />
-      </div>
+      <fieldset className="scrollbar-hidden mt-10 flex min-w-0 gap-6 overflow-x-auto border-b p-1 pb-0">
+        <legend className="sr-only">{translate('typeGuideEra')}</legend>
+        {TYPE_ERAS.map((era) => (
+          <button
+            key={era.id}
+            type="button"
+            disabled={!isTypeInEra(type, era.id)}
+            aria-pressed={era.id === eraId}
+            onClick={() => window.history.replaceState(null, '', `?era=${era.id}`)}
+            className="whitespace-nowrap border-b-2 border-transparent pb-2.5 text-left text-muted-foreground enabled:hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-foreground aria-pressed:text-foreground"
+          >
+            <span className="block font-semibold">{translate(ERA_LABELS[era.id].name)}</span>
+            <span className="text-[13px]">{translate(ERA_LABELS[era.id].games)}</span>
+          </button>
+        ))}
+      </fieldset>
+
+      <TypeMatchupSection type={type} eraId={eraId} />
+      <TypePopularSection type={type} eraId={eraId} />
 
       <Link
         href={`/${language}/pokemon/type/${type}`}
-        className="w-fit mx-auto text-white bg-accent py-3 px-6 rounded-lg hover:bg-accent-hover"
+        className={`mt-8 ${getButtonClassName('primary')}`}
       >
         {translate('typeGuideViewPokemon')}
       </Link>

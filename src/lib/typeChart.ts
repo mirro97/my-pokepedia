@@ -3,7 +3,7 @@ import {
   POKEMON_TYPE_LIST,
   type PokemonTypeName,
 } from '@/constants/pokemon';
-import { TYPE_CHART, TYPE_ERAS, type TypeEraId } from '@/constants/typeChart';
+import { LATEST_TYPE_ERA_ID, TYPE_CHART, TYPE_ERAS, type TypeEraId } from '@/constants/typeChart';
 
 export type AttackDirection = 'attack' | 'defense';
 
@@ -50,6 +50,23 @@ export const getTypeMatchups = (
     });
   return { double: findBy(2), half: findBy(0.5), none: findBy(0) };
 };
+
+// 최신 시리즈에서 이 속성들을 가진 포켓몬이 받는 피해. 1배는 빼고 큰 배율부터
+export const getDamageTaken = (
+  types: PokemonTypeName[],
+): { multiplier: number; types: PokemonTypeName[] }[] =>
+  [4, 2, 0.5, 0.25, 0]
+    .map((multiplier) => ({
+      multiplier,
+      types: POKEMON_TYPE_LIST.filter(
+        (attacker) =>
+          types.reduce(
+            (total, type) => total * getTypeMultiplier(LATEST_TYPE_ERA_ID, attacker, type),
+            1,
+          ) === multiplier,
+      ),
+    }))
+    .filter((group) => group.types.length > 0);
 
 // 바로 이전 시기와 비교해 달라진 상성
 export const getTypeMatchupChanges = (

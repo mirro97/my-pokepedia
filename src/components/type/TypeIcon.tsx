@@ -1,14 +1,18 @@
-import { POKEMON_TYPE_BG, type PokemonTypeName } from '@/constants/pokemon';
-import { getTypeIconUrl } from '@/lib/utils';
+import { getTypeColorStyle, getTypeIconUrl } from '@/lib/utils';
 
 interface TypeIconProps {
-  type: PokemonTypeName;
+  type: string;
+  className?: string;
 }
 
-export default function TypeIcon({ type }: TypeIconProps) {
+export default function TypeIcon({ type, className = 'size-5 text-type' }: TypeIconProps) {
+  const mask = `url(${getTypeIconUrl(type)}) center / contain no-repeat`;
+
   return (
-    <span className={`p-2 rounded-full ${POKEMON_TYPE_BG[type]}`}>
-      <img src={getTypeIconUrl(type)} alt="" width={24} height={24} />
-    </span>
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-current ${className}`}
+      style={{ ...getTypeColorStyle(type), mask, WebkitMask: mask }}
+    />
   );
 }

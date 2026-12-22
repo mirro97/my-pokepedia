@@ -6,11 +6,12 @@ import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
 import PokemonIdSearchResult from '@/components/pokemon/PokemonIdSearchResult';
 import PokemonNameSearchResult from '@/components/pokemon/PokemonNameSearchResult';
-import PokemonSearch from '@/components/pokemon/PokemonSearch';
 import PokemonTypeNav from '@/components/pokemon/PokemonTypeNav';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
+import SearchInput from '@/components/ui/SearchInput';
 import { usePokemonSearch } from '@/hooks/usePokemonSearch';
 import { usePokemonList } from '@/hooks/useQueries';
+
 export default function PokemonExplorer() {
   const [sentinelRef, isSentinelVisible] = useInView();
   const translate = useDictionary();
@@ -41,49 +42,43 @@ export default function PokemonExplorer() {
   }, [isSentinelVisible, fetchNextPage, hasNextPage, searchQuery]);
 
   return (
-    <div className="py-24 px-4 sm:px-12 flex-1">
-      <PokemonSearch
-        searchInput={searchInput}
-        setSearchInput={setSearchInput}
-        onImmediateSearch={handleImmediateSearch}
+    <div className="pb-20 pt-4 md:pt-7">
+      <SearchInput
+        value={searchInput}
+        onChange={setSearchInput}
+        onSearch={handleImmediateSearch}
+        placeholder={translate('searchPokemonPlaceholder')}
       />
       <PokemonTypeNav />
-      <div className="flex justify-center">
-        {!searchQuery && (
-          <>
-            {listStatus === 'pending' && <p>{translate('loading')}</p>}
-            {listStatus === 'success' && (
-              <PokemonGrid sentinelRef={sentinelRef}>
-                {pokemonListData.pages.flatMap((group) =>
-                  'results' in group
-                    ? group.results.map((pokemon) => (
-                        <PokemonCard key={pokemon.url} pokemonIndex={pokemon.name} />
-                      ))
-                    : [],
-                )}
-              </PokemonGrid>
-            )}
-          </>
-        )}
+      {!searchQuery && (
+        <PokemonGrid isLoading={listStatus === 'pending'} sentinelRef={sentinelRef}>
+          {pokemonListData?.pages.flatMap((group) =>
+            'results' in group
+              ? group.results.map((pokemon) => (
+                  <PokemonCard key={pokemon.url} pokemonIndex={pokemon.name} />
+                ))
+              : [],
+          )}
+        </PokemonGrid>
+      )}
 
-        {isIdSearch && (
-          <PokemonIdSearchResult
-            status={listStatus}
-            error={listError}
-            pages={pokemonListData?.pages ?? []}
-            onReset={resetSearch}
-          />
-        )}
+      {isIdSearch && (
+        <PokemonIdSearchResult
+          status={listStatus}
+          error={listError}
+          pages={pokemonListData?.pages ?? []}
+          onReset={resetSearch}
+        />
+      )}
 
-        {isTextSearching && (
-          <PokemonNameSearchResult
-            isLoading={isSearchIndexLoading}
-            hasNoResults={hasNoResults}
-            searchResults={searchResults}
-            onReset={resetSearch}
-          />
-        )}
-      </div>
+      {isTextSearching && (
+        <PokemonNameSearchResult
+          isLoading={isSearchIndexLoading}
+          hasNoResults={hasNoResults}
+          searchResults={searchResults}
+          onReset={resetSearch}
+        />
+      )}
     </div>
   );
 }

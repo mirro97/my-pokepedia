@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PokemonDetailBox from '@/components/pokemon/PokemonDetailBox';
+import { getButtonClassName } from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 import { SITE_URL } from '@/constants/site';
 import { fetchPokemonDetail } from '@/lib/api';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
 import { getLocalizedPokemonInfo } from '@/lib/utils';
 
@@ -97,20 +101,23 @@ export default async function PokemonDetailPage({
     const { pokemon, species, form } = await fetchPokemonDetail(id);
 
     return (
-      <div className="max-w-screen-lg mx-auto py-24 px-5">
+      <>
         <PokemonJsonLd pokemon={pokemon} species={species} form={form} language={language} />
         <PokemonDetailBox
           pokemonInfo={pokemon}
           pokemonSpeciesInfo={species}
           pokemonFormInfo={form}
         />
-      </div>
+      </>
     );
   } catch {
+    const dictionary = await getDictionary(language);
     return (
-      <div className="max-w-screen-lg mx-auto py-24 px-5 flex flex-col items-center">
-        <p className="mb-14">Pokemon not found</p>
-      </div>
+      <EmptyState title={dictionary.noResults} description={dictionary.pokemonNotFoundHint}>
+        <Link href={`/${language}`} className={getButtonClassName('outline')}>
+          {dictionary.searchAll}
+        </Link>
+      </EmptyState>
     );
   }
 }
