@@ -75,7 +75,7 @@ export const POKEMON_TYPE_COLORS: Record<PokemonTypeName, PokemonTypeColor> = {
   fairy: { lightness: 0.813, chroma: 0.061, hue: 331 }, // #DAB4D4
 };
 
-export type GenerationSection = {
+type GenerationSection = {
   id:
     | 'generation-i'
     | 'generation-ii'

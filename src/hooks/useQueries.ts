@@ -90,7 +90,7 @@ export const useNamedResource = <T extends NamedResource>(url?: string) =>
     enabled: !!url,
   });
 
-export const useAllPokemonNames = () =>
+const useAllPokemonNames = () =>
   useQuery<PokemonAll>({
     queryKey: ['allPokemonNames'],
     queryFn: fetchAllPokemonNames,
