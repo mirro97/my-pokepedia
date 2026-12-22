@@ -13,7 +13,7 @@ export default function PokemonGrid({ children, isLoading, sentinelRef }: Pokemo
   return (
     <div
       aria-busy={isLoading}
-      className="grid w-full grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] md:gap-x-5 md:gap-y-6"
+      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] md:gap-x-5 md:gap-y-6"
     >
       {isLoading ? SKELETON_KEYS.map((key) => <PokemonCardSkeleton key={key} />) : children}
       {sentinelRef && <div ref={sentinelRef} className="col-span-full h-px" />}

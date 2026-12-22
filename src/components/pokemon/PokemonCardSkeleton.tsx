@@ -2,7 +2,7 @@
 export default function PokemonCardSkeleton() {
   return (
     <div className="holo-card w-full" aria-hidden="true">
-      <div className="holo-card-face rounded-xl p-2 md:p-3">
+      <div className="holo-card-face rounded-xl p-2 sm:p-3">
         <div className="mx-1 mb-2.5 h-5 w-1/2 rounded bg-accent" />
         <div className="holo-card-window animate-pulse" />
         <div className="mx-1 mt-2.5 h-4 w-2/5 rounded bg-accent" />

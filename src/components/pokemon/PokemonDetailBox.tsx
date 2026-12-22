@@ -77,7 +77,7 @@ export default function PokemonDetailBox({
       </div>
 
       <div className="grid items-start gap-9 md:grid-cols-[300px_minmax(0,1fr)] md:gap-10 lg:gap-14">
-        <div className="mx-auto w-full max-w-[280px] md:sticky md:top-7 md:max-w-none">
+        <div className="mx-auto w-full max-w-[280px] md:sticky md:top-[84px] md:max-w-none">
           <PokemonHoloCard
             size="detail"
             name={name}

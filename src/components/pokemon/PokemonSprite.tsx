@@ -3,15 +3,25 @@
 import { useEffect, useRef } from 'react';
 
 const MAX_SCALE = 4;
+// 가득 찼을 때를 1로 본 크기. 카드에 여백이 남아 답답하지 않다
+const FILL_RATIO = 0.74;
 
-// 도트가 뭉개지지 않도록 부모 안에 들어가는 가장 큰 정수 배율로 맞춘다
+// 도트 크기가 제각각이라도 카드 안에서 비슷한 크기로 보이게 맞춘다
+// 0.5배 단위로 키우면 고해상도 화면에서도 도트가 고르게 보인다
+const getSpriteScale = (fullScale: number): number => {
+  if (fullScale < 1) return fullScale;
+  const scale = Math.round(fullScale * FILL_RATIO * 2) / 2;
+  return Math.min(MAX_SCALE, Math.max(1, scale));
+};
+
 const fitSprite = (image: HTMLImageElement, frame: HTMLElement) => {
   if (!image.naturalWidth) return;
-  const ratio = Math.min(
-    (frame.clientWidth * 0.86) / image.naturalWidth,
-    (frame.clientHeight * 0.84) / image.naturalHeight,
+  const scale = getSpriteScale(
+    Math.min(
+      (frame.clientWidth * 0.86) / image.naturalWidth,
+      (frame.clientHeight * 0.84) / image.naturalHeight,
+    ),
   );
-  const scale = ratio < 1 ? ratio : Math.min(MAX_SCALE, Math.floor(ratio));
   image.style.width = `${image.naturalWidth * scale}px`;
   image.style.opacity = '1';
 };

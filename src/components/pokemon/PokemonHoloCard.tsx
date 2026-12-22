@@ -13,10 +13,10 @@ const LONG_NAME_LENGTH = 6;
 // 갈무리9는 10px의 배수에서 가장 또렷하다
 const CARD_SIZES = {
   list: {
-    face: 'rounded-xl p-2 md:p-3',
-    name: 'text-[15px] md:text-[20px]',
+    face: 'rounded-xl p-2 sm:p-3',
+    name: 'text-[15px] sm:text-[20px]',
     longName: 'text-[15px]',
-    number: 'text-[10px] md:text-[15px]',
+    number: 'text-[10px] sm:text-[15px]',
   },
   detail: {
     face: 'rounded-2xl p-4',
@@ -55,7 +55,7 @@ export default function PokemonHoloCard({
   return (
     <div className="holo-card w-full" style={getTypeColorStyle(mainType.type.name)} {...holoTilt}>
       <div className={`holo-card-face ${classNames.face}`}>
-        <div className="flex items-baseline justify-between gap-2 px-1 pb-2 md:pb-2.5">
+        <div className="flex items-baseline justify-between gap-2 px-1 pb-2 sm:pb-2.5">
           {href ? (
             <Link
               href={href}
@@ -79,7 +79,7 @@ export default function PokemonHoloCard({
           <div className="holo-card-shadow" />
           {spriteUrl && <PokemonSprite src={spriteUrl} alt={name} />}
         </div>
-        <div className="flex flex-wrap gap-x-2.5 px-0.5 pt-2 md:pt-2.5">
+        <div className="flex flex-wrap gap-x-2.5 px-0.5 pt-2 sm:pt-2.5">
           {types.map(({ type }) => (
             <Link
               key={type.name}

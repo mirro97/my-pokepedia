@@ -31,7 +31,7 @@ export default function PokemonStats({ stats }: PokemonStatsProps) {
           <div key={stat.name} className="grid grid-cols-[84px_40px_1fr] items-center gap-3 py-1">
             <dt className="text-muted-foreground">{translate(STAT_LABELS[stat.name])}</dt>
             <dd className="text-right font-semibold tabular-nums">{value}</dd>
-            <dd aria-hidden="true" className="h-[5px] overflow-hidden rounded-full bg-accent">
+            <dd aria-hidden="true" className="h-[7px] overflow-hidden rounded-full bg-accent">
               <div
                 className="h-full rounded-full bg-foreground"
                 style={{ width: `${Math.min(100, (value / FULL_BAR_STAT) * 100)}%` }}

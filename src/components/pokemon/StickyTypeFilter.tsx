@@ -25,8 +25,8 @@ export default function StickyTypeFilter({ selectedType, children }: StickyTypeF
   const [isOpen, setIsOpen] = useState(false);
   const { ref: filterRef, inView: isFilterVisible } = useInView({
     initialInView: true,
-    // 위에 붙은 막대에 가려진 만큼은 보이지 않는 것으로 친다
-    rootMargin: '-60px 0px 0px',
+    // 위에 붙은 로고 줄과 막대에 가려진 만큼은 보이지 않는 것으로 친다
+    rootMargin: '-116px 0px 0px',
     onChange: (inView) => {
       if (inView) setIsOpen(false);
     },
@@ -55,8 +55,8 @@ export default function StickyTypeFilter({ selectedType, children }: StickyTypeF
         }`}
       />
       <div
-        className={`sticky -top-px z-10 pb-2 pt-[9px] ${FULL_WIDTH_BACKGROUND} ${
-          isFilterVisible ? 'before:!border-transparent' : ''
+        className={`sticky top-14 z-10 pb-2 pt-[9px] ${FULL_WIDTH_BACKGROUND} ${
+          isFilterVisible || isOpen ? 'before:!border-transparent' : ''
         }`}
       >
         <div className="flex min-h-11 items-center gap-2">
@@ -85,7 +85,7 @@ export default function StickyTypeFilter({ selectedType, children }: StickyTypeF
         </div>
         <div
           id={PANEL_ID}
-          className={`absolute inset-x-0 top-full z-[1] pb-4 pt-3 transition-[opacity,transform,visibility] duration-200 before:shadow-lg motion-reduce:transition-none ${FULL_WIDTH_BACKGROUND} ${
+          className={`absolute inset-x-0 top-full z-[1] pb-4 pt-1 transition-[opacity,transform,visibility] duration-200 before:shadow-lg motion-reduce:transition-none ${FULL_WIDTH_BACKGROUND} ${
             isOpen ? '' : 'invisible -translate-y-2 opacity-0'
           }`}
         >

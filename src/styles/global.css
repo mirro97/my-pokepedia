@@ -57,9 +57,18 @@
     @apply border-border;
   }
 
+  html {
+    /* 키보드로 옮겨 간 요소가 고정된 줄에 가리지 않게 한다 */
+    scroll-padding-top: 128px;
+  }
+
   body {
     @apply bg-background font-pretendard text-[15px] leading-normal text-foreground antialiased;
     overflow-y: scroll;
+  }
+
+  a {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   }
 
   a,

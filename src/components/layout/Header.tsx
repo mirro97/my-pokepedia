@@ -19,7 +19,7 @@ export default function Header() {
   };
 
   return (
-    <header className="border-b">
+    <header className="sticky top-0 z-20 border-b bg-background">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 whitespace-nowrap px-4 md:gap-6 md:px-7">
         <Link href={`/${language}`} className="pt-1 font-tenada text-lg font-bold md:text-2xl">
           {translate('myPokemonEncyclopedia')}
