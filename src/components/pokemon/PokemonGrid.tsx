@@ -1,17 +1,23 @@
-'use client';
+import type { ReactNode, Ref } from 'react';
+import PokemonCardSkeleton from '@/components/pokemon/PokemonCardSkeleton';
 
-import type React from 'react';
+const SKELETON_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 interface PokemonGridProps {
-  children: React.ReactNode;
-  sentinelRef?: React.Ref<HTMLDivElement>;
+  children?: ReactNode;
+  isLoading?: boolean;
+  sentinelRef?: Ref<HTMLDivElement>;
 }
 
-export default function PokemonGrid({ children, sentinelRef }: PokemonGridProps) {
+// 카드가 줄 단위로 읽히게 세로 간격을 더 넓게 둔다
+export default function PokemonGrid({ children, isLoading, sentinelRef }: PokemonGridProps) {
   return (
-    <div className="w-full mt-4 grid grid-cols-1 justify-items-center sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
-      {children}
-      {sentinelRef ? <div ref={sentinelRef} /> : null}
+    <div
+      aria-busy={isLoading}
+      className="grid w-full grid-cols-2 gap-x-3 gap-y-6 min-[560px]:grid-cols-3 md:grid-cols-4 lg:gap-x-4 lg:gap-y-8"
+    >
+      {isLoading ? SKELETON_KEYS.map((key) => <PokemonCardSkeleton key={key} />) : children}
+      {!isLoading && sentinelRef && <div ref={sentinelRef} className="col-span-full h-px" />}
     </div>
   );
 }

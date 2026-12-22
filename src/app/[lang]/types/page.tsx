@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import TypeIcon from '@/components/type/TypeIcon';
+import TypeTag from '@/components/type/TypeTag';
+import TypeWindow from '@/components/type/TypeWindow';
 import { POKEMON_TYPE_LIST } from '@/constants/pokemon';
 import { SITE_URL } from '@/constants/site';
-import { TYPE_GUIDES } from '@/constants/typeGuide';
+import { TYPE_GUIDES, TYPE_MASCOT_IDS } from '@/constants/typeGuide';
 import type { Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getTypeLabel } from '@/lib/typeChart';
+import { getAnimatedSpriteUrlById } from '@/lib/utils';
 
 export const runtime = 'edge';
 
@@ -41,21 +42,27 @@ export default async function TypeGuidePage({ params }: TypeGuidePageProps) {
   const dictionary = await getDictionary(language);
 
   return (
-    <div className="w-full max-w-screen-lg mx-auto py-24 px-4 sm:px-12 flex-1">
-      <h1 className="text-2xl font-bold">{dictionary.typeGuide}</h1>
-      <div className="mt-2">{dictionary.typeGuideDescription}</div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="pb-20 pt-6 md:pt-8">
+      <h1 className="page-title">{dictionary.typeGuide}</h1>
+      <p className="mt-1.5 break-keep text-muted-foreground">{dictionary.typeGuideDescription}</p>
+      <ul className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         {POKEMON_TYPE_LIST.map((type) => (
           <li key={type}>
             <Link
               href={`/${language}/types/${type}`}
-              className="h-full p-5 bg-white rounded-2xl shadow-md hover:shadow-lg"
+              className="surface-card flex h-full items-center gap-3.5 p-2 pr-4 hover:bg-accent"
             >
-              <span className="flex items-center gap-3 text-lg font-bold">
-                <TypeIcon type={type} />
-                {getTypeLabel(type, language)}
+              <TypeWindow
+                type={type}
+                spriteUrl={getAnimatedSpriteUrlById(TYPE_MASCOT_IDS[type])}
+                className="size-[108px]"
+              />
+              <span className="break-keep text-sm text-muted-foreground">
+                <span className="mb-1 block">
+                  <TypeTag type={type} language={language} />
+                </span>
+                {TYPE_GUIDES[type].summary[language]}
               </span>
-              <span className="mt-3 text-sm">{TYPE_GUIDES[type].summary[language]}</span>
             </Link>
           </li>
         ))}

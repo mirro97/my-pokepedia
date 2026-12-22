@@ -1,15 +1,27 @@
-interface FooterProps {
-  language: string;
-}
+'use client';
 
-export default function Footer({ language }: FooterProps) {
+import { useDictionary } from '@/components/providers/DictionaryProvider';
+
+export default function Footer() {
+  const translate = useDictionary();
+
   return (
-    <footer className="bg-brand p-10">
-      <div className="text-muted text-center">
-        {language === 'en'
-          ? 'This page was created for personal portfolio purposes only, not for commercial use.'
-          : '본 페이지는 상업적 목적이 아닌 개인 포트폴리오용으로 제작되었습니다.'}
-        <br />© 2023 Kang, Su-Jeong. All Rights Reserved.
+    <footer className="bg-accent text-[13px] leading-relaxed text-muted-foreground">
+      <div className="page-container break-keep py-12 md:py-14">
+        <p>{translate('footerPurpose')}</p>
+        <p>{translate('footerRights')}</p>
+        <p>
+          {translate('footerSource')}{' '}
+          <a
+            href="https://pokeapi.co"
+            target="_blank"
+            rel="noreferrer"
+            className="hover-chip font-semibold"
+          >
+            PokeAPI
+          </a>
+        </p>
+        <p className="mt-4">© 2023 Kang, Su-Jeong. All Rights Reserved.</p>
       </div>
     </footer>
   );

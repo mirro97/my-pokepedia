@@ -1,13 +1,17 @@
 'use client';
 
 import { useDictionary } from '@/components/providers/DictionaryProvider';
-import TypeChip from '@/components/type/TypeChip';
-import TypeSection from '@/components/type/TypeSection';
+import TypeGuideLink from '@/components/type/TypeGuideLink';
 import type { PokemonTypeName } from '@/constants/pokemon';
 import type { TypeEraId } from '@/constants/typeChart';
 import { useLang } from '@/hooks/useLang';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
-import { type AttackDirection, getTypeMatchupChanges, getTypeMatchups } from '@/lib/typeChart';
+import {
+  type AttackDirection,
+  getTypeMatchupChanges,
+  getTypeMatchups,
+  isNewTypeInEra,
+} from '@/lib/typeChart';
 
 const MATCHUP_LABELS = {
   attack: {
@@ -48,32 +52,39 @@ function TypeMatchupList({ type, eraId, direction }: TypeMatchupListProps) {
   const changes = getTypeMatchupChanges(type, eraId, direction);
 
   return (
-    <div>
-      <h3 className="font-bold">{translate(labels.title)}</h3>
-      <dl className="mt-3 space-y-4">
+    <div className="surface-card px-4 pb-1.5 pt-4 md:px-5">
+      <h3 className="mb-1 font-semibold">{translate(labels.title)}</h3>
+      <dl className="divide-y">
         {(['double', 'half', 'none'] as const).map((key) => (
-          <div key={key}>
-            <dt className="text-sm font-semibold text-brand">{translate(labels[key])}</dt>
-            <dd className="mt-2 flex flex-wrap gap-2">
+          <div key={key} className="space-y-1.5 py-3 text-sm">
+            <dt className="text-muted-foreground">{translate(labels[key])}</dt>
+            <dd className="flex flex-wrap gap-x-3 gap-y-1.5 text-muted-foreground">
               {matchups[key].length > 0
                 ? matchups[key].map((other) => (
-                    <TypeChip key={other} type={other} language={language} eraId={eraId} />
+                    <span key={other} className="inline-flex items-center gap-1">
+                      <TypeGuideLink type={other} language={language} eraId={eraId} />
+                      {isNewTypeInEra(other, eraId) && (
+                        <span className="rounded bg-foreground px-1 text-[10px] font-bold leading-4 text-background">
+                          NEW
+                        </span>
+                      )}
+                    </span>
                   ))
                 : translate('typeGuideNone')}
             </dd>
           </div>
         ))}
         {changes.length > 0 && (
-          <div>
-            <dt className="text-sm font-semibold text-brand">{translate('typeGuideChanges')}</dt>
-            {changes.map(({ type: other, before, after }) => (
-              <dd key={other} className="mt-2 flex items-center gap-2 text-sm">
-                <TypeChip type={other} language={language} eraId={eraId} />
-                {before === null
-                  ? translate('typeGuideNewType')
-                  : `${translate(DAMAGE_LABELS[before])} → ${translate(DAMAGE_LABELS[after])}`}
-              </dd>
-            ))}
+          <div className="space-y-1.5 py-3 text-sm">
+            <dt className="break-keep text-muted-foreground">{translate('typeGuideChanges')}</dt>
+            <dd className="space-y-1.5 text-muted-foreground">
+              {changes.map(({ type: other, before, after }) => (
+                <div key={other} className="flex flex-wrap items-center gap-x-2">
+                  <TypeGuideLink type={other} language={language} eraId={eraId} />
+                  {`${translate(DAMAGE_LABELS[before])} → ${translate(DAMAGE_LABELS[after])}`}
+                </div>
+              ))}
+            </dd>
           </div>
         )}
       </dl>
@@ -85,11 +96,12 @@ export default function TypeMatchupSection({ type, eraId }: TypeMatchupSectionPr
   const translate = useDictionary();
 
   return (
-    <TypeSection title={translate('typeGuideMatchups')}>
-      <div className="mt-4 grid gap-8 md:grid-cols-2">
+    <section className="mt-7">
+      <h2 className="mb-4 text-base font-semibold">{translate('typeGuideMatchups')}</h2>
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         <TypeMatchupList type={type} eraId={eraId} direction="attack" />
         <TypeMatchupList type={type} eraId={eraId} direction="defense" />
       </div>
-    </TypeSection>
+    </section>
   );
 }

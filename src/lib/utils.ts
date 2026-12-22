@@ -1,4 +1,7 @@
+import type { CSSProperties } from 'react';
+import { POKEMON_TYPE_COLORS } from '@/constants/pokemon';
 import { ApiError } from '@/lib/api';
+import { isPokemonTypeName } from '@/lib/typeChart';
 import type { PokemonDetailType, PokemonForm, PokemonName, PokemonSpecies } from '@/lib/types';
 
 // PokeAPI URL에서 포켓몬 ID 추출
@@ -6,18 +9,19 @@ export const extractIdFromUrl = (url: string): string => {
   return url.split('/').filter(Boolean).pop() ?? '';
 };
 
-// 5세대 애니메이션 스프라이트 URL 반환, 없으면 기본 스프라이트
-export const getAnimatedSpriteUrl = (pokemon?: PokemonDetailType): string | undefined => {
-  return (
-    pokemon?.sprites?.versions?.['generation-v']?.['black-white']?.animated?.front_default ||
-    pokemon?.sprites?.front_default
-  );
-};
+export type SpritePose = 'front_default' | 'back_default' | 'front_shiny' | 'front_female';
 
-// 5세대 애니메이션 스프라이트 존재 여부 확인
-export const hasAnimatedSprite = (pokemon?: PokemonDetailType): boolean => {
-  return !!pokemon?.sprites?.versions?.['generation-v']?.['black-white']?.animated?.front_default;
-};
+// 5세대 움직이는 도트 URL 반환, 없으면 정지 도트
+export const getAnimatedSpriteUrl = (
+  pokemon: PokemonDetailType,
+  pose: SpritePose = 'front_default',
+): string | undefined =>
+  pokemon.sprites.versions?.['generation-v']?.['black-white']?.animated?.[pose] ||
+  pokemon.sprites[pose] ||
+  undefined;
+
+// 도감 번호를 네 자리로 맞춤 (6 → 0006)
+export const formatPokemonNumber = (id: number | string): string => String(id).padStart(4, '0');
 
 // 문자열이 숫자로만 이루어져 있는지 확인
 export const isNumericOnly = (value: string): boolean => /^\d+$/.test(value);
@@ -26,7 +30,7 @@ export const isNumericOnly = (value: string): boolean => /^\d+$/.test(value);
 export const getErrorStatus = (error: unknown): number | undefined =>
   error instanceof ApiError ? error.status : undefined;
 
-const findLocalizedName = (names: PokemonName[] | undefined, language: string) =>
+export const findLocalizedName = (names: PokemonName[] | undefined, language: string) =>
   names?.find((entry) => entry.language.name === language)?.name;
 
 // 파트너 피카츄처럼 form_names가 비어 있고 names에만 이름이 있는 모습도 있다
@@ -89,5 +93,19 @@ export const getLocalizedPokemonInfo = (
 
 export const getTypeIconUrl = (type: string): string => `/images/pokemon-type-images/${type}.svg`;
 
+// text-type 클래스와 카드 홀로그램이 읽는 속성 색
+export const getTypeColorStyle = (type: string): CSSProperties | undefined => {
+  if (!isPokemonTypeName(type)) return undefined;
+  const { lightness, chroma, hue } = POKEMON_TYPE_COLORS[type];
+  return {
+    '--type-lightness': lightness,
+    '--type-chroma': chroma,
+    '--type-hue': hue,
+  } as CSSProperties;
+};
+
 export const getSpriteUrl = (pokemonId: number | string): string =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`;
+
+export const getAnimatedSpriteUrlById = (pokemonId: number): string =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pokemonId}.gif`;

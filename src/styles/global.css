@@ -7,70 +7,266 @@
   font-weight: normal;
   font-style: normal;
 }
-@font-face {
-  font-family: "GmarketSansMedium";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff")
-    format("woff");
-  font-weight: normal;
-  font-style: normal;
-}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-  .type-label {
-    border-radius: 23px;
-    @apply text-white;
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #1d1d1f;
+    --muted-foreground: rgb(60 60 67 / 0.75);
+    --card: #ffffff;
+    --accent: rgb(0 0 0 / 0.06);
+    --selected: #ffffff;
+    --border: rgb(0 0 0 / 0.09);
+    --input: rgb(0 0 0 / 0.12);
+    --ring: rgb(0 122 255 / 0.5);
+    --type-min-lightness: 0;
+    --sprite-from: #f5f5f7;
+    --sprite-to: #e6e6ea;
+    --vignette: rgb(0 0 0 / 0.05);
+    --foil-rest: 0.38;
+    --card-shadow: rgb(0 0 0 / 0.12);
+    --foil-active: 0.85;
+    --ball-opacity: 0.4;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: #2b2b2d;
+    --foreground: #f5f5f7;
+    --muted-foreground: rgb(235 235 245 / 0.68);
+    --card: #323234;
+    --accent: rgb(255 255 255 / 0.08);
+    --selected: #59595c;
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.14);
+    --ring: rgb(255 106 0 / 0.5);
+    --type-min-lightness: 0.68;
+    --sprite-from: #48484b;
+    --sprite-to: #38383a;
+    --vignette: rgb(0 0 0 / 0.13);
+    --foil-rest: 0.22;
+    --card-shadow: rgb(0 0 0 / 0.5);
+    --foil-active: 0.55;
+    --ball-opacity: 0.5;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    /* 키보드로 옮겨 간 요소가 고정된 줄에 가리지 않게 한다 */
+    scroll-padding-top: 128px;
+  }
+
+  body {
+    @apply bg-background font-pretendard text-[15px] leading-normal text-foreground antialiased;
+    overflow-y: scroll;
+  }
+
+  a,
+  button,
+  summary {
+    transition: 200ms ease-out;
+    transition-property: color, background-color, border-color, opacity;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 1px;
   }
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  box-sizing: border-box;
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-[1200px] px-4 md:px-6 lg:px-8;
+  }
+
+  .page-title {
+    @apply text-xl font-bold leading-tight tracking-tight;
+  }
+
+  .surface-card {
+    @apply rounded-xl border bg-card shadow-sm;
+  }
+
+  /* 글자 자리는 그대로 두고 배경만 글자 밖으로 조금 넓게 나온다 */
+  .hover-chip {
+    @apply -mx-1 -my-0.5 inline-flex rounded-md px-1 py-0.5 hover:bg-accent;
+  }
+
+  /* 카드 기울기와 홀로그램. --pointer-x/y, --tilt-x/y, --active는 useHoloTilt가 바꾼다 */
+  .holo-card,
+  .holo-card-still {
+    --pointer-x: 50%;
+    --pointer-y: 50%;
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --active: 0;
+  }
+
+  /* 기울지 않고 그림 창만 쓰는 곳 */
+  .holo-card-still {
+    @apply flex shrink-0;
+  }
+
+  .holo-card {
+    aspect-ratio: 63 / 88;
+    perspective: 900px;
+    touch-action: pan-y;
+  }
+
+  .holo-card-face {
+    @apply relative flex h-full flex-col overflow-hidden border bg-card;
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    box-shadow: 0 calc(1px + var(--active) * 20px) calc(2px + var(--active) * 32px)
+      calc(var(--active) * -10px) var(--card-shadow);
+  }
+
+  .holo-card-window {
+    @apply relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-lg;
+    background:
+      radial-gradient(ellipse at center, transparent 55%, var(--vignette) 110%),
+      linear-gradient(160deg, var(--sprite-from), var(--sprite-to));
+  }
+
+  /* 도트가 흐려지지 않도록 홀로그램은 포켓몬 뒤에 둔다 */
+  .holo-card-foil {
+    /* 카드를 올리면 색이 넓어지되, 다른 속성처럼 보이지 않게 속성 색 근처에 머문다 */
+    --foil-spread: calc(0.15 + var(--active) * 0.25);
+    --type-chroma-ratio: calc(var(--type-chroma, 0) / 0.075);
+    /* 배경이 진해지는 만큼 채도를 낮춘다. 노말·악 같은 무채색 속성은 그대로 무채색 */
+    --foil-chroma: calc(
+      var(--active) *
+      min(var(--type-chroma-ratio), 1.2) +
+      (1 - var(--active)) *
+      var(--type-chroma-ratio)
+    );
+    /* 어두운 속성은 배경도 어둡게 해서 비슷한 색을 구분한다. 밝은 쪽은 색이 바래지 않게 0.03까지만 올린다 */
+    --foil-shade: calc((1 - var(--active)) * min((var(--type-lightness, 0.67) - 0.67) * 0.7, 0.03));
+    --foil-1: oklch(
+      calc(0.87 + var(--foil-shade)) calc(0.075 * var(--foil-chroma)) var(--type-hue, 0)
+    );
+    --foil-2: oklch(
+      calc(0.89 + var(--foil-shade)) calc(0.07 * var(--foil-chroma))
+        calc(var(--type-hue, 0) + 55 * var(--foil-spread))
+    );
+    --foil-3: oklch(
+      calc(0.95 + var(--foil-shade)) calc(0.03 * var(--foil-chroma))
+        calc(var(--type-hue, 0) + 90 * var(--foil-spread))
+    );
+    --foil-4: oklch(
+      calc(0.86 + var(--foil-shade)) calc(0.07 * var(--foil-chroma))
+        calc(var(--type-hue, 0) - 60 * var(--foil-spread))
+    );
+    position: absolute;
+    inset: 0;
+    opacity: calc(var(--foil-rest) + var(--active) * (var(--foil-active) - var(--foil-rest)));
+    background: repeating-linear-gradient(
+      115deg,
+      var(--foil-1) 0,
+      var(--foil-2) 14%,
+      var(--foil-3) 24%,
+      var(--foil-4) 38%,
+      var(--foil-1) 50%
+    );
+    background-size: 260% 260%;
+    background-position: var(--pointer-x) var(--pointer-y);
+  }
+
+  /* 오른쪽 아래에 비치는 속성 고유색. 악·고스트처럼 어두운 색은 밝기만 올린다.
+     카드를 올리면 절반만 남긴다 */
+  .holo-card-accent {
+    --accent-start: 55%;
+    position: absolute;
+    inset: 0;
+    opacity: calc(var(--foil-rest) * 1.6 * (1 - var(--active) * 0.5));
+    background: linear-gradient(
+      135deg,
+      transparent var(--accent-start),
+      oklch(max(var(--type-lightness, 0.67), 0.58) var(--type-chroma, 0) var(--type-hue, 0)) 95%
+    );
+  }
+
+  /* 속성이 하나면 같은 색이라 더 넓게 써도 메인 색이 묻히지 않는다 */
+  .holo-card-accent-wide {
+    --accent-start: 40%;
+  }
+
+  /* 속성 색을 옅게 깐 배경 */
+  .type-tint {
+    background: oklch(
+      max(var(--type-lightness, 0.67), 0.58) var(--type-chroma, 0) var(--type-hue, 0) /
+      0.12
+    );
+  }
+
+  /* 카드를 올리면 포인터 주변에 비치는 도트 몬스터볼 */
+  .holo-card-foil::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    --ball: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h5v1h1v1h1v2H6V3H3v1H0V2h1V1h1zM0 5h3v1h3V5h3v2H8v1H7v1H2V8H1V7H0z'/%3E%3C/svg%3E");
+    opacity: calc(var(--active) * var(--ball-opacity));
+    background:
+      var(--ball) 3px 3px / 48px 48px,
+      var(--ball) 27px 27px / 48px 48px;
+    mask-image: radial-gradient(circle at var(--pointer-x) var(--pointer-y), #000, transparent 62%);
+  }
+
+  .holo-card-shadow {
+    position: absolute;
+    bottom: 15%;
+    width: 46%;
+    height: 9%;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.13);
+    filter: blur(5px);
+  }
+
+  .holo-card-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: var(--active);
+    mix-blend-mode: soft-light;
+    background: radial-gradient(
+      circle at var(--pointer-x) var(--pointer-y),
+      #fff 0,
+      rgb(255 255 255 / 0.4) 28%,
+      rgb(0 0 0 / 0.27) 90%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a,
+    button,
+    summary {
+      transition: none;
+    }
+
+    .holo-card-face {
+      transform: none;
+    }
+  }
 }
 
-html,
-body {
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  margin: 0;
-}
+@layer utilities {
+  .pixelated {
+    image-rendering: pixelated;
+  }
 
-body {
-  font-family: "Pretendard", sans-serif;
-  letter-spacing: -0.4px;
-  font-size: 15px;
-  @apply text-foreground bg-page-bg;
-  overflow-y: scroll;
-  height: 100%;
-}
+  .scrollbar-hidden {
+    scrollbar-width: none;
+  }
 
-p {
-  font-family: "Galmuri9", sans-serif;
-}
-
-a,
-span {
-  display: block;
-}
-
-button {
-  cursor: pointer;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-select,
-textarea,
-input,
-button {
-  font-family: "Pretendard", sans-serif;
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
 }

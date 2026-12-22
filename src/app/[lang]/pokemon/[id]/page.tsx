@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import PokemonDetailBox from '@/components/pokemon/PokemonDetailBox';
+import LoadError from '@/components/ui/LoadError';
 import { SITE_URL } from '@/constants/site';
 import { fetchPokemonDetail } from '@/lib/api';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
-import { getLocalizedPokemonInfo } from '@/lib/utils';
+import { getErrorStatus, getLocalizedPokemonInfo } from '@/lib/utils';
 
 export const runtime = 'edge';
 
@@ -28,10 +30,10 @@ export async function generateMetadata({
       title,
       description,
       alternates: {
-        canonical: `${SITE_URL}/${language}/pokemon/${id}`,
+        canonical: `${SITE_URL}/${language}/pokemon/${pokemon.id}`,
         languages: {
-          ko: `${SITE_URL}/ko/pokemon/${id}`,
-          en: `${SITE_URL}/en/pokemon/${id}`,
+          ko: `${SITE_URL}/ko/pokemon/${pokemon.id}`,
+          en: `${SITE_URL}/en/pokemon/${pokemon.id}`,
         },
       },
       openGraph: {
@@ -49,7 +51,7 @@ export async function generateMetadata({
       },
     };
   } catch {
-    return { title: 'Pokemon Not Found' };
+    return {};
   }
 }
 
@@ -97,20 +99,17 @@ export default async function PokemonDetailPage({
     const { pokemon, species, form } = await fetchPokemonDetail(id);
 
     return (
-      <div className="max-w-screen-lg mx-auto py-24 px-5">
+      <>
         <PokemonJsonLd pokemon={pokemon} species={species} form={form} language={language} />
         <PokemonDetailBox
           pokemonInfo={pokemon}
           pokemonSpeciesInfo={species}
           pokemonFormInfo={form}
         />
-      </div>
+      </>
     );
-  } catch {
-    return (
-      <div className="max-w-screen-lg mx-auto py-24 px-5 flex flex-col items-center">
-        <p className="mb-14">Pokemon not found</p>
-      </div>
-    );
+  } catch (error) {
+    if (getErrorStatus(error) === 404) notFound();
+    return <LoadError />;
   }
 }

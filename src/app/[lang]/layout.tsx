@@ -5,24 +5,26 @@ import Header from '@/components/layout/Header';
 import SetHtmlLang from '@/components/layout/SetHtmlLang';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import QueryProvider from '@/components/providers/QueryProvider';
-import { TOTAL_POKEMON } from '@/constants/pokemon';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 
-export const metadata: Metadata = {
-  title: '나만의 포켓몬 도감',
-  description: `${TOTAL_POKEMON}종 포켓몬의 정보, 타입, 진화, 스프라이트를 확인하세요.`,
-  other: {
-    'google-adsense-account': 'ca-pub-3873060133678296',
-  },
-};
-
-export default async function LangLayout({
-  children,
-  params,
-}: {
+interface LangLayoutProps {
   children: React.ReactNode;
   params: Promise<{ lang: string }>;
-}) {
+}
+
+export async function generateMetadata({ params }: LangLayoutProps): Promise<Metadata> {
+  const { lang: language } = await params;
+  const dictionary = await getDictionary(language);
+
+  return {
+    title: dictionary.myPokemonEncyclopedia,
+    other: {
+      'google-adsense-account': 'ca-pub-3873060133678296',
+    },
+  };
+}
+
+export default async function LangLayout({ children, params }: LangLayoutProps) {
   const { lang: language } = await params;
   const dictionary = await getDictionary(language);
 
@@ -47,10 +49,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <SetHtmlLang language={language} />
       <QueryProvider>
         <DictionaryProvider dictionary={dictionary}>
-          <div className="flex flex-col h-full">
+          <div className="flex min-h-dvh flex-col overflow-x-clip">
             <Header />
-            {children}
-            <Footer language={language} />
+            <main className="page-container flex-1">{children}</main>
+            <Footer />
           </div>
         </DictionaryProvider>
       </QueryProvider>

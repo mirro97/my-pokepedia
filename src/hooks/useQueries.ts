@@ -1,6 +1,6 @@
 'use client';
 
-import { type InfiniteData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { POKEMON_NAMES_KO } from '@/constants/pokemonNames';
 import { useLang } from '@/hooks/useLang';
@@ -15,6 +15,7 @@ import {
 } from '@/lib/api';
 import type {
   EvolutionChain,
+  NamedResource,
   PokemonAll,
   PokemonDetailType,
   PokemonForm,
@@ -52,27 +53,14 @@ export const usePokemonByType = (type?: string) =>
     enabled: !!type,
   });
 
-export const usePokemonList = (search: string) => {
-  type PokemonListResponse = PokemonAll | PokemonDetailType;
-
-  return useInfiniteQuery<
-    PokemonListResponse,
-    Error,
-    InfiniteData<PokemonListResponse>,
-    string[],
-    number
-  >({
-    queryKey: ['pokemonList', search],
-    queryFn: ({ pageParam }) => fetchPokemonList({ pageParam, search }),
+export const usePokemonList = () =>
+  useInfiniteQuery({
+    queryKey: ['pokemonList'],
+    queryFn: ({ pageParam }) => fetchPokemonList(pageParam),
     initialPageParam: 0,
-    getNextPageParam: (lastPage) => {
-      if ('next' in lastPage && lastPage.next) {
-        return Number(new URL(lastPage.next).searchParams.get('offset'));
-      }
-      return undefined;
-    },
+    getNextPageParam: ({ next }) =>
+      next ? Number(new URL(next).searchParams.get('offset')) : undefined,
   });
-};
 
 export const useEvolutionChain = (evolutionChainUrl?: string) =>
   useQuery<EvolutionChain>({
@@ -81,41 +69,34 @@ export const useEvolutionChain = (evolutionChainUrl?: string) =>
     enabled: !!evolutionChainUrl,
   });
 
-export const useAllPokemonNames = () =>
+// 아이템·기술·특성처럼 다른 응답에 들어 있는 주소로 조회한다
+export const useNamedResource = <T extends NamedResource>(url?: string) =>
+  useQuery<T>({
+    queryKey: ['named-resource', url],
+    queryFn: () => fetchByUrl<T>(url as string),
+    enabled: !!url,
+  });
+
+const useAllPokemonNames = () =>
   useQuery<PokemonAll>({
     queryKey: ['allPokemonNames'],
-    queryFn: fetchAllPokemonNames,
+    queryFn: () => fetchAllPokemonNames(),
     staleTime: Infinity,
   });
 
-type SearchIndexEntry = { id: number; name: string };
-
-export const usePokemonSearchIndex = (): SearchIndexEntry[] => {
+export const usePokemonSearchIndex = () => {
   const language = useLang();
-  const { data } = useAllPokemonNames();
+  const { data, isLoadingError, refetch } = useAllPokemonNames();
 
-  return useMemo(() => {
+  const searchIndex = useMemo(() => {
     if (!data?.results) return [];
 
     return data.results.map((pokemon) => {
       const id = Number(extractIdFromUrl(pokemon.url));
       const name = language === 'ko' ? (POKEMON_NAMES_KO[id] ?? pokemon.name) : pokemon.name;
-      return { id, name: name.toLowerCase() };
+      return { apiName: pokemon.name, name: name.toLowerCase() };
     });
   }, [data, language]);
-};
 
-export const usePokemonSearchResults = (matchedIds: number[]) => {
-  const results = useQueries({
-    queries: matchedIds.map((id) => ({
-      queryKey: ['pokemon', String(id)],
-      queryFn: () => fetchPokemon(String(id)),
-      staleTime: 1000 * 60 * 30,
-    })),
-  });
-
-  return results
-    .filter((r) => r.status === 'success' && r.data)
-    .map((r) => r.data as PokemonDetailType)
-    .sort((a, b) => a.id - b.id);
+  return { searchIndex, isLoadingError, refetch };
 };
