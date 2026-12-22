@@ -6,7 +6,7 @@ import { useLang } from '@/hooks/useLang';
 import { useLocalizedList } from '@/hooks/useLocalizedList';
 import { usePokemon, usePokemonSpecies } from '@/hooks/useQueries';
 import type { EvolutionChainLink, EvolutionDetail, PokemonName } from '@/lib/types';
-import { extractIdFromUrl } from '@/lib/utils';
+import { extractIdFromUrl, getSpriteUrl } from '@/lib/utils';
 
 const getEvolutionConditions = (details: EvolutionDetail[]): string[] => {
   const conditions = details.map((detail) =>
@@ -35,11 +35,7 @@ export default function EvolutionBranch({ evolutionLink }: EvolutionBranchProps)
     <div className="flex flex-col items-center">
       <Link href={`/${language}/pokemon/${pokemonId}`}>
         <div className="flex flex-col items-center p-2 border rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
-          <LazyLoadImage
-            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`}
-            alt={species.name}
-            className="w-20 h-20"
-          />
+          <LazyLoadImage src={getSpriteUrl(pokemonId)} alt={species.name} className="w-20 h-20" />
           <span className="capitalize font-semibold text-sm mt-1">
             {localizedNames[0]?.name || species.name}
           </span>

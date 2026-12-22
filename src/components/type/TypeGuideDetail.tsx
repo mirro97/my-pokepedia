@@ -6,6 +6,7 @@ import { useDictionary } from '@/components/providers/DictionaryProvider';
 import TypeChangeSection from '@/components/type/TypeChangeSection';
 import TypeIcon from '@/components/type/TypeIcon';
 import TypeMatchupSection from '@/components/type/TypeMatchupSection';
+import TypePopularSection from '@/components/type/TypePopularSection';
 import TypeSection from '@/components/type/TypeSection';
 import type { PokemonTypeName } from '@/constants/pokemon';
 import { LATEST_TYPE_ERA_ID, TYPE_ERAS, TYPE_LEGACY_DAMAGE_CLASS } from '@/constants/typeChart';
@@ -83,6 +84,8 @@ export default function TypeGuideDetail({ type }: TypeGuideDetailProps) {
       </div>
 
       <TypeChangeSection type={type} eraId={eraId} />
+
+      <TypePopularSection type={type} eraId={eraId} />
 
       {(traits.length > 0 || legacyClass) && (
         <TypeSection title={translate('typeGuideTraits')}>

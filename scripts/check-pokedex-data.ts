@@ -3,13 +3,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { POKEMON_NATURES } from '../src/constants/natures';
 import { POKEMON_TYPE_LIST, type PokemonTypeName, TOTAL_POKEMON } from '../src/constants/pokemon';
+import { POPULAR_POKEMON } from '../src/constants/popularPokemon';
 import {
   LATEST_TYPE_ERA_ID,
   TYPE_CHART,
   TYPE_ERAS,
   TYPE_INTRODUCED_GENERATION,
 } from '../src/constants/typeChart';
-import { getTypeMultiplier } from '../src/lib/typeChart';
+import { getTypeMultiplier, isTypeInEra } from '../src/lib/typeChart';
 import { extractIdFromUrl } from '../src/lib/utils';
 
 interface LocalizedText {
@@ -19,6 +20,7 @@ interface LocalizedText {
 
 interface PokemonEntry {
   id: string;
+  pokemonId: number;
   speciesId: number;
   name: LocalizedText;
   isBase: boolean;
@@ -54,6 +56,23 @@ const errors: string[] = [];
 const assert = (isValid: boolean, message: string) => {
   if (!isValid) errors.push(message);
 };
+
+function checkPopularPokemon() {
+  const pokemonIds = new Set(pokemon.map((mon) => mon.pokemonId));
+  for (const era of TYPE_ERAS) {
+    for (const type of POKEMON_TYPE_LIST) {
+      const list = POPULAR_POKEMON[era.id][type];
+      assert(!!list === isTypeInEra(type, era.id), `${era.id} ${type}: 사용률 목록이 시기와 다름`);
+      list?.forEach((mon, index) => {
+        assert(pokemonIds.has(mon.pokemonId), `${era.id} ${type}: 없는 포켓몬 ${mon.pokemonId}`);
+        assert(
+          index === 0 || list[index - 1].usage >= mon.usage,
+          `${era.id} ${type}: 사용률 순서가 다름`,
+        );
+      });
+    }
+  }
+}
 
 function checkStructure() {
   assert(
@@ -221,6 +240,7 @@ function printGaps() {
 
 async function main() {
   checkStructure();
+  checkPopularPokemon();
   checkOfficialSamples();
   await checkTypeChart();
   printGaps();

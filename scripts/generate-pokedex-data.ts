@@ -21,9 +21,30 @@ const TYPE_ERAS = [
   { id: 'gen6plus', from: 6, to: LATEST_GENERATION },
 ];
 
+// 대전 사용률 출처. 지난달 통계는 바뀌지 않으므로 월을 고정한다
+const USAGE_MONTH = '2026-11';
+const USAGE_BASE = `https://www.smogon.com/stats/${USAGE_MONTH}`;
+// 시기마다 마지막 세대의 싱글 배틀(OU)을 대표로 쓴다
+const USAGE_GENERATIONS = TYPE_ERAS.map((era) => ({ eraId: era.id, generation: era.to }));
+const POPULAR_LIMIT = 5;
+const POPULAR_MIN_USAGE = 1;
+
 type Row = Record<string, string>;
 type Chart = Record<string, Record<string, number>>;
 type AbilityEntry = { id: string | undefined; isHidden: boolean };
+type LocalizedText = { ko: string | null; en: string | null };
+type PokemonEntry = {
+  id: string;
+  pokemonId: number;
+  speciesId: number;
+  name: LocalizedText;
+  isBase: boolean;
+  isBattleOnly: boolean;
+  form: LocalizedText;
+  types: (string | undefined)[];
+  stats: number[];
+  abilities: AbilityEntry[];
+};
 
 function parseCsv(text: string): Row[] {
   const records: string[][] = [];
@@ -120,9 +141,22 @@ function latestFlavorTexts(rows: Row[], language: string, order: Map<string, num
   return new Map([...latest].map(([id, row]) => [id, row.flavor_text.replace(/\s+/g, ' ').trim()]));
 }
 
-function writeConstant(fileName: string, body: string) {
+async function fetchUsage(generation: number): Promise<{ name: string; usage: number }[]> {
+  // -0 파일은 실력 가중치가 없어 사용률이 곧 팀의 비율이다
+  const res = await fetch(`${USAGE_BASE}/gen${generation}ou-0.txt`);
+  if (!res.ok) throw new Error(`Failed to fetch gen${generation}ou: ${res.status}`);
+  return (await res.text())
+    .split('\n')
+    .map((line) => line.split('|').map((cell) => cell.trim()))
+    .filter((cells) => /^\d+$/.test(cells[1]))
+    .map((cells) => ({ name: cells[2], usage: Number.parseFloat(cells[3]) }));
+}
+
+const POKEAPI_SOURCE = `PokeAPI ${POKEAPI_COMMIT.slice(0, 7)}`;
+
+function writeConstant(fileName: string, body: string, source = POKEAPI_SOURCE) {
   const outPath = path.join(ROOT, 'src/constants', fileName);
-  const header = `// 자동 생성됨 — npm run generate-data\n// 출처: PokeAPI ${POKEAPI_COMMIT.slice(0, 7)}\n\n`;
+  const header = `// 자동 생성됨 — npm run generate-data\n// 출처: ${source}\n\n`;
   fs.writeFileSync(outPath, header + body, 'utf-8');
   execFileSync('npx', ['--no-install', 'biome', 'check', '--write', outPath], { cwd: ROOT });
 }
@@ -153,6 +187,7 @@ async function main() {
     forms,
     formNames,
     formTypes,
+    pokemonTypesPast,
   ] = await Promise.all(
     [
       'types',
@@ -173,6 +208,7 @@ async function main() {
       'pokemon_forms',
       'pokemon_form_names',
       'pokemon_form_types',
+      'pokemon_types_past',
     ].map(fetchCsv),
   );
 
@@ -293,7 +329,7 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
     string,
     { abilityKey: string; formEn: string | null; abilities: AbilityEntry[] }[]
   >();
-  const pokemonList = [];
+  const pokemonList: PokemonEntry[] = [];
   const sortedPokemon = [...pokemon].sort(
     (a, b) =>
       Number(a.species_id) - Number(b.species_id) ||
@@ -368,6 +404,86 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
     }
   }
   writePublicJson('pokemon.json', pokemonList);
+
+  // 대전에서 자주 쓰이는 포켓몬
+  const pastTypesByPokemon = groupBy(pokemonTypesPast, 'pokemon_id');
+  const getTypesIn = (mon: PokemonEntry, generation: number) => {
+    const past = (pastTypesByPokemon.get(String(mon.pokemonId)) ?? []).filter(
+      (row) => Number(row.generation_id) >= generation,
+    );
+    const until = Math.min(...past.map((row) => Number(row.generation_id)));
+    return past.length > 0
+      ? past
+          .filter((row) => Number(row.generation_id) === until)
+          .map((row) => typeNameById.get(row.type_id))
+      : mon.types;
+  };
+  const toKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const findPokemon = (name: string) => {
+    const key = toKey(name);
+    // 통계는 Keldeo, Ogerpon-Wellspring처럼 모습 이름을 줄여 쓴다
+    const candidates = pokemonList.filter((mon) => toKey(mon.id).startsWith(key));
+    const found =
+      candidates.find((mon) => toKey(mon.id) === key) ??
+      candidates.find((mon) => mon.isBase) ??
+      candidates[0];
+    if (!found) throw new Error(`통계의 포켓몬을 찾을 수 없습니다: ${name}`);
+    return found;
+  };
+  const getPopularName = (mon: PokemonEntry, language: 'ko' | 'en') => {
+    const name = mon.name[language];
+    if (mon.isBase) return name;
+    // PokeAPI에 한국어 이름이 없는 모습
+    const form = mon.form[language] ?? (mon.form.en === 'Hisuian Form' ? '히스이의 모습' : null);
+    if (!name || !form) throw new Error(`${mon.id}: ${language} 이름이 없습니다`);
+    // 워시로토무처럼 모습 이름에 포켓몬 이름이 들어 있으면 그대로 쓴다
+    return form.includes(name) ? form : `${name} (${form})`;
+  };
+  const popular = Object.fromEntries(
+    await Promise.all(
+      USAGE_GENERATIONS.map(async ({ eraId, generation }) => {
+        const used = (await fetchUsage(generation))
+          .filter(({ usage }) => usage >= POPULAR_MIN_USAGE)
+          .map(({ name, usage }) => ({ mon: findPokemon(name), usage }));
+        const byType = Object.keys(charts[eraId]).map((type) => [
+          type,
+          used
+            .filter(({ mon }) => getTypesIn(mon, generation).includes(type))
+            .slice(0, POPULAR_LIMIT)
+            .map(({ mon, usage }) => ({
+              pokemonId: mon.pokemonId,
+              speciesId: mon.speciesId,
+              name: { ko: getPopularName(mon, 'ko'), en: getPopularName(mon, 'en') },
+              usage: Math.round(usage),
+            })),
+        ]);
+        return [eraId, Object.fromEntries(byType)];
+      }),
+    ),
+  );
+  writeConstant(
+    'popularPokemon.ts',
+    `import type { PokemonTypeName } from '@/constants/pokemon';
+import type { TypeEraId } from '@/constants/typeChart';
+
+interface PopularPokemon {
+  pokemonId: number;
+  speciesId: number;
+  name: { ko: string; en: string };
+  // 이 포켓몬을 넣은 팀의 비율(%)
+  usage: number;
+}
+
+export const POPULAR_POKEMON_SOURCE = { url: '${USAGE_BASE}/', month: '${USAGE_MONTH}' };
+
+// Smogon 싱글 배틀(OU) 사용률 순. 당시 속성으로 분류했다
+export const POPULAR_POKEMON: Record<
+  TypeEraId,
+  Partial<Record<PokemonTypeName, PopularPokemon[]>>
+> = ${JSON.stringify(popular)};
+`,
+    `${POKEAPI_SOURCE}, Smogon ${USAGE_MONTH}`,
+  );
 
   console.log(
     `타입 ${mainTypes.length} · 성격 ${natureList.length} · 특성 ${abilityList.length} · 포켓몬 ${pokemonList.length}`,

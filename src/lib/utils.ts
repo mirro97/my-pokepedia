@@ -41,3 +41,6 @@ export const getLocalizedPokemonInfo = (
     pokemon.sprites?.other?.['official-artwork']?.front_default || pokemon.sprites?.front_default;
   return { name, description, image };
 };
+
+export const getSpriteUrl = (pokemonId: number | string): string =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`;
