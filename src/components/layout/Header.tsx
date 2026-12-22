@@ -15,7 +15,7 @@ export default function Header() {
 
   const handleLanguageChange = () => {
     const newPath = pathname.replace(/^\/(ko|en)/, language === 'ko' ? '/en' : '/ko');
-    router.push(`${newPath}${window.location.search}`);
+    router.replace(`${newPath}${window.location.search}`);
   };
 
   return (
