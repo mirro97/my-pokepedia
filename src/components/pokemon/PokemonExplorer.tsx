@@ -8,6 +8,7 @@ import PokemonIdSearchResult from '@/components/pokemon/PokemonIdSearchResult';
 import PokemonNameSearchResult from '@/components/pokemon/PokemonNameSearchResult';
 import StickyTypeFilter from '@/components/pokemon/StickyTypeFilter';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
+import LoadError from '@/components/ui/LoadError';
 import SearchInput from '@/components/ui/SearchInput';
 import { usePokemonSearch } from '@/hooks/usePokemonSearch';
 import { usePokemonList } from '@/hooks/useQueries';
@@ -25,8 +26,10 @@ export default function PokemonExplorer() {
     isIdSearch,
     isTextSearching,
     isSearchIndexLoading,
+    isSearchIndexError,
+    refetchSearchIndex,
     hasNoResults,
-    searchResults,
+    matchedNames,
   } = usePokemonSearch();
 
   const {
@@ -35,6 +38,9 @@ export default function PokemonExplorer() {
     hasNextPage,
     status: listStatus,
     error: listError,
+    isLoadingError: isListError,
+    isFetchNextPageError,
+    refetch: refetchList,
   } = usePokemonList(isIdSearch ? searchQuery : '');
 
   useEffect(() => {
@@ -56,8 +62,11 @@ export default function PokemonExplorer() {
           placeholder={translate('searchPokemonPlaceholder')}
         />
       </StickyTypeFilter>
-      {!searchQuery && (
-        <PokemonGrid isLoading={listStatus === 'pending'} sentinelRef={sentinelRef}>
+      {!searchQuery && !isListError && (
+        <PokemonGrid
+          isLoading={listStatus === 'pending'}
+          sentinelRef={isFetchNextPageError ? undefined : sentinelRef}
+        >
           {pokemonListData?.pages.flatMap((group) =>
             'results' in group
               ? group.results.map((pokemon) => (
@@ -67,6 +76,8 @@ export default function PokemonExplorer() {
           )}
         </PokemonGrid>
       )}
+      {!searchQuery && isListError && <LoadError onRetry={refetchList} />}
+      {!searchQuery && isFetchNextPageError && <LoadError onRetry={fetchNextPage} />}
 
       {isIdSearch && (
         <PokemonIdSearchResult
@@ -74,15 +85,18 @@ export default function PokemonExplorer() {
           error={listError}
           pages={pokemonListData?.pages ?? []}
           onReset={resetSearch}
+          onRetry={refetchList}
         />
       )}
 
       {isTextSearching && (
         <PokemonNameSearchResult
           isLoading={isSearchIndexLoading}
+          isError={isSearchIndexError}
           hasNoResults={hasNoResults}
-          searchResults={searchResults}
+          matchedNames={matchedNames}
           onReset={resetSearch}
+          onRetry={refetchSearchIndex}
         />
       )}
     </div>

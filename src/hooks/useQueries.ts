@@ -1,6 +1,6 @@
 'use client';
 
-import { type InfiniteData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { type InfiniteData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { POKEMON_NAMES_KO } from '@/constants/pokemonNames';
 import { useLang } from '@/hooks/useLang';
@@ -97,34 +97,19 @@ export const useAllPokemonNames = () =>
     staleTime: Infinity,
   });
 
-type SearchIndexEntry = { id: number; name: string };
-
-export const usePokemonSearchIndex = (): SearchIndexEntry[] => {
+export const usePokemonSearchIndex = () => {
   const language = useLang();
-  const { data } = useAllPokemonNames();
+  const { data, isLoadingError, refetch } = useAllPokemonNames();
 
-  return useMemo(() => {
+  const searchIndex = useMemo(() => {
     if (!data?.results) return [];
 
     return data.results.map((pokemon) => {
       const id = Number(extractIdFromUrl(pokemon.url));
       const name = language === 'ko' ? (POKEMON_NAMES_KO[id] ?? pokemon.name) : pokemon.name;
-      return { id, name: name.toLowerCase() };
+      return { apiName: pokemon.name, name: name.toLowerCase() };
     });
   }, [data, language]);
-};
 
-export const usePokemonSearchResults = (matchedIds: number[]) => {
-  const results = useQueries({
-    queries: matchedIds.map((id) => ({
-      queryKey: ['pokemon', String(id)],
-      queryFn: () => fetchPokemon(String(id)),
-      staleTime: 1000 * 60 * 30,
-    })),
-  });
-
-  return results
-    .filter((r) => r.status === 'success' && r.data)
-    .map((r) => r.data as PokemonDetailType)
-    .sort((a, b) => a.id - b.id);
+  return { searchIndex, isLoadingError, refetch };
 };

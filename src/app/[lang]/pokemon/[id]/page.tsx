@@ -3,6 +3,7 @@ import Link from 'next/link';
 import PokemonDetailBox from '@/components/pokemon/PokemonDetailBox';
 import { getButtonClassName } from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
+import LoadError from '@/components/ui/LoadError';
 import { SITE_URL } from '@/constants/site';
 import { fetchPokemonDetail } from '@/lib/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -52,8 +53,8 @@ export async function generateMetadata({
         images: image ? [image] : [],
       },
     };
-  } catch {
-    return { title: 'Pokemon Not Found' };
+  } catch (error) {
+    return getErrorStatus(error) === 404 ? { title: 'Pokemon Not Found' } : {};
   }
 }
 
@@ -111,13 +112,11 @@ export default async function PokemonDetailPage({
       </>
     );
   } catch (error) {
+    if (getErrorStatus(error) !== 404) return <LoadError />;
+
     const dictionary = await getDictionary(language);
-    const isNotFound = getErrorStatus(error) === 404;
     return (
-      <EmptyState
-        title={isNotFound ? dictionary.noResults : dictionary.searchFailed}
-        description={isNotFound ? dictionary.pokemonNotFoundHint : dictionary.searchFailedHint}
-      >
+      <EmptyState title={dictionary.noResults} description={dictionary.pokemonNotFoundHint}>
         <Link href={`/${language}`} className={getButtonClassName('outline')}>
           {dictionary.searchAll}
         </Link>

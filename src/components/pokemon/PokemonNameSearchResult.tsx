@@ -5,22 +5,28 @@ import PokemonGrid from '@/components/pokemon/PokemonGrid';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import Button from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
-import type { PokemonDetailType } from '@/lib/types';
+import LoadError from '@/components/ui/LoadError';
 
 interface PokemonNameSearchResultProps {
   isLoading: boolean;
+  isError: boolean;
   hasNoResults: boolean;
-  searchResults: PokemonDetailType[];
+  matchedNames: string[];
   onReset: () => void;
+  onRetry: () => void;
 }
 
 export default function PokemonNameSearchResult({
   isLoading,
+  isError,
   hasNoResults,
-  searchResults,
+  matchedNames,
   onReset,
+  onRetry,
 }: PokemonNameSearchResultProps) {
   const translate = useDictionary();
+
+  if (isError) return <LoadError onRetry={onRetry} />;
 
   if (isLoading) return <PokemonGrid isLoading />;
 
@@ -34,15 +40,11 @@ export default function PokemonNameSearchResult({
     );
   }
 
-  if (searchResults.length > 0) {
-    return (
-      <PokemonGrid>
-        {searchResults.map((pokemon) => (
-          <PokemonCard key={pokemon.id} pokemonIndex={pokemon.name} />
-        ))}
-      </PokemonGrid>
-    );
-  }
-
-  return null;
+  return (
+    <PokemonGrid>
+      {matchedNames.map((name) => (
+        <PokemonCard key={name} pokemonIndex={name} />
+      ))}
+    </PokemonGrid>
+  );
 }

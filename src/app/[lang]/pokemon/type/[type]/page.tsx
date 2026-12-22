@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import PokemonTypeExplorer from '@/components/pokemon/PokemonTypeExplorer';
 import { SITE_URL } from '@/constants/site';
-import { getTypeLabel } from '@/lib/typeChart';
+import { getTypeLabel, isPokemonTypeName } from '@/lib/typeChart';
 
 export const runtime = 'edge';
 
@@ -11,6 +12,8 @@ export async function generateMetadata({
   params: Promise<{ lang: string; type: string }>;
 }): Promise<Metadata> {
   const { lang: language, type } = await params;
+  if (!isPokemonTypeName(type)) notFound();
+
   const isKo = language === 'ko';
   const typeName = getTypeLabel(type, language);
 
@@ -47,5 +50,6 @@ export default async function PokemonTypePage({
   params: Promise<{ lang: string; type: string }>;
 }) {
   const { type } = await params;
+  if (!isPokemonTypeName(type)) notFound();
   return <PokemonTypeExplorer type={type} />;
 }

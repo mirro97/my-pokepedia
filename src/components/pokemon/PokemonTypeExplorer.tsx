@@ -6,6 +6,7 @@ import PokemonCard from '@/components/pokemon/PokemonCard';
 import PokemonGrid from '@/components/pokemon/PokemonGrid';
 import StickyTypeFilter from '@/components/pokemon/StickyTypeFilter';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
+import LoadError from '@/components/ui/LoadError';
 import { useLang } from '@/hooks/useLang';
 import { usePokemonByType } from '@/hooks/useQueries';
 import { getTypeLabel } from '@/lib/typeChart';
@@ -19,7 +20,7 @@ interface PokemonTypeExplorerProps {
 export default function PokemonTypeExplorer({ type }: PokemonTypeExplorerProps) {
   const language = useLang();
   const translate = useDictionary();
-  const { data: typedPokemonList, isLoading } = usePokemonByType(type);
+  const { data: typedPokemonList, isLoading, isLoadingError, refetch } = usePokemonByType(type);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [sentinelRef] = useInView({
@@ -39,6 +40,7 @@ export default function PokemonTypeExplorer({ type }: PokemonTypeExplorerProps) 
           {getTypeLabel(type, language)} {translate('pokemon')}
         </h1>
       </StickyTypeFilter>
+      {isLoadingError && <LoadError onRetry={refetch} />}
       <PokemonGrid
         isLoading={isLoading}
         sentinelRef={visibleCount < allPokemon.length ? sentinelRef : undefined}
