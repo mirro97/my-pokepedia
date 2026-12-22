@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import PokemonDetailBox from '@/components/pokemon/PokemonDetailBox';
 import { SITE_URL } from '@/constants/site';
-import { ONE_DAY } from '@/constants/time';
 import { fetchPokemonDetail } from '@/lib/api';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
 import { getLocalizedPokemonInfo } from '@/lib/utils';
@@ -16,8 +15,7 @@ export async function generateMetadata({
   const { lang: language, id } = await params;
 
   try {
-    const revalidateOptions = { next: { revalidate: ONE_DAY } } as RequestInit;
-    const { pokemon, species, form } = await fetchPokemonDetail(id, revalidateOptions);
+    const { pokemon, species, form } = await fetchPokemonDetail(id);
 
     const { name, description, image } = getLocalizedPokemonInfo(pokemon, species, language, form);
 
@@ -96,8 +94,7 @@ export default async function PokemonDetailPage({
   const { lang: language, id } = await params;
 
   try {
-    const revalidateOptions = { next: { revalidate: ONE_DAY } } as RequestInit;
-    const { pokemon, species, form } = await fetchPokemonDetail(id, revalidateOptions);
+    const { pokemon, species, form } = await fetchPokemonDetail(id);
 
     return (
       <div className="max-w-screen-lg mx-auto py-24 px-5">
