@@ -134,9 +134,14 @@ async function checkTypeChart() {
     ['double_damage_to', 2],
   ] as const;
 
+  const listRes = await fetch(`${API_DATA_BASE}/type/index.json`);
+  if (!listRes.ok) throw new Error(`Failed to fetch type list: ${listRes.status}`);
+  const typeList: { results: { name: string; url: string }[] } = await listRes.json();
+  const typeIds = new Map(typeList.results.map(({ name, url }) => [name, extractIdFromUrl(url)]));
+
   await Promise.all(
-    POKEMON_TYPE_LIST.map(async (attacker, index) => {
-      const res = await fetch(`${API_DATA_BASE}/type/${index + 1}/index.json`);
+    POKEMON_TYPE_LIST.map(async (attacker) => {
+      const res = await fetch(`${API_DATA_BASE}/type/${typeIds.get(attacker)}/index.json`);
       if (!res.ok) throw new Error(`Failed to fetch type ${attacker}: ${res.status}`);
       const data: {
         name: string;

@@ -1,23 +1,24 @@
 export const TOTAL_POKEMON = 1025;
 
+// 화면에 보이는 순서. 게임 상성표에서 흔히 쓰는 순서를 따른다
 export const POKEMON_TYPE_LIST = [
   'normal',
-  'fighting',
-  'flying',
-  'poison',
-  'ground',
-  'rock',
-  'bug',
-  'ghost',
-  'steel',
   'fire',
   'water',
   'grass',
   'electric',
-  'psychic',
   'ice',
+  'fighting',
+  'poison',
+  'ground',
+  'flying',
+  'psychic',
+  'bug',
+  'rock',
+  'ghost',
   'dragon',
   'dark',
+  'steel',
   'fairy',
 ] as const;
 
