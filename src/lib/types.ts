@@ -190,6 +190,13 @@ export interface EvolutionDetail {
   time_of_day: string;
   trade_species: PokemonBasic | null;
   turn_upside_down: boolean;
+  is_default: boolean;
+  evolved_pokemon_form: PokemonBasic | null;
+  used_move: PokemonBasic | null;
+  min_move_count: number | null;
+  min_steps: number | null;
+  min_damage_taken: number | null;
+  needs_multiplayer: boolean;
 }
 
 export interface EvolutionChainLink {
@@ -203,4 +210,18 @@ export interface EvolutionChain {
   id: number;
   baby_trigger_item: PokemonBasic | null;
   chain: EvolutionChainLink;
+}
+
+// 아이템·기술·포켓몬 종처럼 언어별 이름이 있는 응답
+export interface NamedResource {
+  name: string;
+  names: PokemonName[];
+}
+
+export interface PokemonItem extends NamedResource {
+  sprites: { default: string | null };
+}
+
+export interface PokemonAbility extends NamedResource {
+  flavor_text_entries: PokemonFlavorTextEntry[];
 }

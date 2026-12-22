@@ -1,21 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import { Fragment } from 'react';
+import EvolutionMethodInfo from '@/components/pokemon/EvolutionMethodInfo';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import Section from '@/components/ui/Section';
 import { useLang } from '@/hooks/useLang';
 import { useEvolutionChain, usePokemonSpecies } from '@/hooks/useQueries';
-import type { EvolutionChainLink, EvolutionDetail } from '@/lib/types';
+import { getEvolutionMethods } from '@/lib/evolution';
+import type { EvolutionChainLink } from '@/lib/types';
 import { extractIdFromUrl, findLocalizedName, getSpriteUrl } from '@/lib/utils';
-
-const getEvolutionConditions = (details: EvolutionDetail[], tradeLabel: string): string[] => {
-  const conditions = details.map((detail) =>
-    [detail.min_level && `Lv. ${detail.min_level}`, detail.trigger?.name === 'trade' && tradeLabel]
-      .filter(Boolean)
-      .join(' '),
-  );
-  return [...new Set(conditions.filter(Boolean))];
-};
 
 // 진화 단계별로 묶는다. 이브이처럼 갈라지면 한 단계에 여러 마리가 들어간다
 const getEvolutionStages = (chain: EvolutionChainLink): EvolutionChainLink[][] => {
@@ -54,13 +48,14 @@ function EvolutionLink({ link, isCurrent }: EvolutionLinkProps) {
       <span className="break-keep font-semibold">
         {findLocalizedName(speciesData?.names, language) ?? link.species.name}
       </span>
-      {getEvolutionConditions(link.evolution_details, translate('evolutionTrade')).map(
-        (condition) => (
-          <span key={condition} className="text-[13px] text-muted-foreground">
-            {condition}
-          </span>
-        ),
-      )}
+      {getEvolutionMethods(link.evolution_details).map((method, index) => (
+        <Fragment key={JSON.stringify(method)}>
+          {index > 0 && (
+            <span className="text-xs text-muted-foreground">{translate('evolutionOr')}</span>
+          )}
+          <EvolutionMethodInfo method={method} />
+        </Fragment>
+      ))}
     </Link>
   );
 }

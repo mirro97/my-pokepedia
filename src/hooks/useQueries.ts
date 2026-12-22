@@ -15,6 +15,7 @@ import {
 } from '@/lib/api';
 import type {
   EvolutionChain,
+  NamedResource,
   PokemonAll,
   PokemonDetailType,
   PokemonForm,
@@ -79,6 +80,14 @@ export const useEvolutionChain = (evolutionChainUrl?: string) =>
     queryKey: ['evolution-chain', evolutionChainUrl],
     queryFn: () => fetchByUrl<EvolutionChain>(evolutionChainUrl as string),
     enabled: !!evolutionChainUrl,
+  });
+
+// 아이템·기술·특성처럼 다른 응답에 들어 있는 주소로 조회한다
+export const useNamedResource = <T extends NamedResource>(url?: string) =>
+  useQuery<T>({
+    queryKey: ['named-resource', url],
+    queryFn: () => fetchByUrl<T>(url as string),
+    enabled: !!url,
   });
 
 export const useAllPokemonNames = () =>

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import PokemonAbilities from '@/components/pokemon/PokemonAbilities';
 import PokemonDamageTaken from '@/components/pokemon/PokemonDamageTaken';
 import PokemonEvolution from '@/components/pokemon/PokemonEvolution';
 import PokemonGenerationGallery from '@/components/pokemon/PokemonGenerationGallery';
@@ -114,6 +115,7 @@ export default function PokemonDetailBox({
             </div>
           </dl>
           <PokemonStats stats={pokemonInfo.stats} />
+          <PokemonAbilities abilities={pokemonInfo.abilities} />
           <PokemonDamageTaken types={pokemonInfo.types} />
           <PokemonEvolution
             chainUrl={pokemonSpeciesInfo.evolution_chain?.url}
