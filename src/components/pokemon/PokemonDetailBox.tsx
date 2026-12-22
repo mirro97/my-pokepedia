@@ -15,12 +15,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 import { TOTAL_POKEMON } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
-import {
-  extractIdFromUrl,
-  getAnimatedSpriteUrl,
-  getLocalizedPokemonInfo,
-  type SpritePose,
-} from '@/lib/utils';
+import { getAnimatedSpriteUrl, getLocalizedPokemonInfo, type SpritePose } from '@/lib/utils';
 
 const POSES = [
   { value: 'front_default', label: 'poseFront' },
@@ -126,10 +121,7 @@ export default function PokemonDetailBox({
             chainUrl={pokemonSpeciesInfo.evolution_chain?.url}
             currentSpecies={pokemonSpeciesInfo.name}
           />
-          <PokemonGenerationGallery
-            debutGeneration={Number(extractIdFromUrl(pokemonSpeciesInfo.generation.url))}
-            versions={pokemonInfo.sprites.versions}
-          />
+          <PokemonGenerationGallery versions={pokemonInfo.sprites.versions} />
         </div>
       </div>
     </div>

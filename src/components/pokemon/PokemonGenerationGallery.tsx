@@ -7,21 +7,16 @@ import { useLang } from '@/hooks/useLang';
 import type { PokemonVersionsGeneration } from '@/lib/types';
 
 interface PokemonGenerationGalleryProps {
-  // 처음 나온 세대
-  debutGeneration: number;
   versions?: PokemonVersionsGeneration;
 }
 
-export default function PokemonGenerationGallery({
-  debutGeneration,
-  versions,
-}: PokemonGenerationGalleryProps) {
+export default function PokemonGenerationGallery({ versions }: PokemonGenerationGalleryProps) {
   const language = useLang();
   const translate = useDictionary();
 
-  const sprites = POKEMON_GENERATION_SECTIONS.flatMap(({ id, label, items }, index) => {
-    // PokeAPI에는 나중 세대 포켓몬에게도 5세대풍 도트가 있지만 그 게임에는 나오지 않았다
-    if (index + 1 < debutGeneration) return [];
+  const sprites = POKEMON_GENERATION_SECTIONS.flatMap(({ id, label, items }) => {
+    // PokeAPI에는 나중에 나온 포켓몬과 모습에도 5세대풍 도트가 있다. 그 게임에 나온 것만 아이콘이 있다
+    if (id === 'generation-v' && !versions?.[id]?.icons?.front_default) return [];
     const generation = versions?.[id] as Record<string, { front_default?: string }> | undefined;
     return items.flatMap((item) => {
       const src = generation?.[item.id]?.front_default;

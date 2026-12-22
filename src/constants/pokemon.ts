@@ -190,7 +190,7 @@ export const POKEMON_GENERATION_SECTIONS: GenerationSection[] = [
     label: { en: 'Generation VI', ko: '6 세대' },
     items: [
       {
-        id: 'omegaruby-alphasapphire',
+        id: 'omega-ruby-alpha-sapphire',
         title: {
           en: 'Omega Ruby·Alpha Sapphire',
           ko: '오메가루비·알파사파이어',

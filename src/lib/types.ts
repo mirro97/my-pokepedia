@@ -94,9 +94,10 @@ export interface PokemonVersionsGeneration {
   };
   'generation-v': {
     'black-white': { animated: PokemonImgType; front_default: string };
+    icons: { front_default: string | null };
   };
   'generation-vi': {
-    'omegaruby-alphasapphire': PokemonImgType;
+    'omega-ruby-alpha-sapphire': PokemonImgType;
     'x-y': PokemonImgType;
   };
   'generation-vii': { 'ultra-sun-ultra-moon': PokemonImgType };
