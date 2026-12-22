@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api';
-import type { PokemonDetailType, PokemonSpecies } from '@/lib/types';
+import type { PokemonDetailType, PokemonForm, PokemonName, PokemonSpecies } from '@/lib/types';
 
 // PokeAPI URL에서 포켓몬 ID 추출
 export const extractIdFromUrl = (url: string): string => {
@@ -26,13 +26,53 @@ export const isNumericOnly = (value: string): boolean => /^\d+$/.test(value);
 export const getErrorStatus = (error: unknown): number | undefined =>
   error instanceof ApiError ? error.status : undefined;
 
+const findLocalizedName = (names: PokemonName[] | undefined, language: string) =>
+  names?.find((entry) => entry.language.name === language)?.name;
+
+// PokeAPI에 한국어 이름이 없는 모습
+const MISSING_KO_FORM_NAMES: Record<string, string> = {
+  'Hisuian Form': '히스이의 모습',
+  'Paldean Form': '팔데아의 모습',
+  'Gigantamax Form': '거다이맥스의 모습',
+  'Origin Forme': '오리진폼',
+  'Therian Forme': '영물폼',
+};
+
+const getMissingKoFormName = (name: string, enFormName: string): string => {
+  const mega = enFormName.match(/^Mega .+?( [XYZ])?$/);
+  if (mega) return `메가${name}${mega[1]?.trim() ?? ''}`;
+  return MISSING_KO_FORM_NAMES[enFormName] ?? enFormName;
+};
+
+// 워시로토무처럼 모습 이름에 포켓몬 이름이 들어 있으면 모습 이름만 쓴다
+export const getFormDisplayName = (
+  name: string,
+  form: { ko?: string | null; en?: string | null },
+  language: string,
+): string => {
+  if (!form.en) return name;
+  const formName = language === 'ko' ? form.ko || getMissingKoFormName(name, form.en) : form.en;
+  return formName.includes(name) ? formName : `${name} (${formName})`;
+};
+
 // 포켓몬/종 데이터에서 현재 언어에 맞는 이름, 설명, 이미지를 추출
 export const getLocalizedPokemonInfo = (
   pokemon: PokemonDetailType,
   species: PokemonSpecies,
   language: string,
+  form?: PokemonForm,
 ) => {
-  const name = species.names?.find((n) => n.language.name === language)?.name || pokemon.name;
+  const speciesName = findLocalizedName(species.names, language) || pokemon.name;
+  const name = form
+    ? getFormDisplayName(
+        speciesName,
+        {
+          ko: findLocalizedName(form.form_names, 'ko'),
+          en: findLocalizedName(form.form_names, 'en'),
+        },
+        language,
+      )
+    : speciesName;
   const description =
     species.flavor_text_entries
       ?.find((f) => f.language.name === language)

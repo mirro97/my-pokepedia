@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import PokemonDetailBox from '@/components/pokemon/PokemonDetailBox';
 import { SITE_URL } from '@/constants/site';
 import { ONE_DAY } from '@/constants/time';
-import { fetchPokemon, fetchPokemonSpecies } from '@/lib/api';
-import type { PokemonDetailType, PokemonSpecies } from '@/lib/types';
+import { fetchPokemonDetail } from '@/lib/api';
+import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
 import { getLocalizedPokemonInfo } from '@/lib/utils';
 
 export const runtime = 'edge';
@@ -17,17 +17,14 @@ export async function generateMetadata({
 
   try {
     const revalidateOptions = { next: { revalidate: ONE_DAY } } as RequestInit;
-    const [pokemon, species] = await Promise.all([
-      fetchPokemon(id, revalidateOptions),
-      fetchPokemonSpecies(id, revalidateOptions),
-    ]);
+    const { pokemon, species, form } = await fetchPokemonDetail(id, revalidateOptions);
 
-    const { name, description, image } = getLocalizedPokemonInfo(pokemon, species, language);
+    const { name, description, image } = getLocalizedPokemonInfo(pokemon, species, language, form);
 
     const title =
       language === 'ko'
-        ? `${name} - 포켓몬 도감 #${pokemon.id}`
-        : `${name} - Pokemon Pokedex #${pokemon.id}`;
+        ? `${name} - 포켓몬 도감 #${species.id}`
+        : `${name} - Pokemon Pokedex #${species.id}`;
 
     return {
       title,
@@ -61,13 +58,15 @@ export async function generateMetadata({
 function PokemonJsonLd({
   pokemon,
   species,
+  form,
   language,
 }: {
   pokemon: PokemonDetailType;
   species: PokemonSpecies;
+  form?: PokemonForm;
   language: string;
 }) {
-  const { name, description, image } = getLocalizedPokemonInfo(pokemon, species, language);
+  const { name, description, image } = getLocalizedPokemonInfo(pokemon, species, language, form);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -98,15 +97,16 @@ export default async function PokemonDetailPage({
 
   try {
     const revalidateOptions = { next: { revalidate: ONE_DAY } } as RequestInit;
-    const [pokemon, species] = await Promise.all([
-      fetchPokemon(id, revalidateOptions),
-      fetchPokemonSpecies(id, revalidateOptions),
-    ]);
+    const { pokemon, species, form } = await fetchPokemonDetail(id, revalidateOptions);
 
     return (
       <div className="max-w-screen-lg mx-auto py-24 px-5">
-        <PokemonJsonLd pokemon={pokemon} species={species} language={language} />
-        <PokemonDetailBox pokemonInfo={pokemon} pokemonSpeciesInfo={species} />
+        <PokemonJsonLd pokemon={pokemon} species={species} form={form} language={language} />
+        <PokemonDetailBox
+          pokemonInfo={pokemon}
+          pokemonSpeciesInfo={species}
+          pokemonFormInfo={form}
+        />
       </div>
     );
   } catch {

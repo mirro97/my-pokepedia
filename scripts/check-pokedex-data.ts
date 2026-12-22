@@ -64,6 +64,7 @@ function checkPopularPokemon() {
       const list = POPULAR_POKEMON[era.id][type];
       assert(!!list === isTypeInEra(type, era.id), `${era.id} ${type}: 사용률 목록이 시기와 다름`);
       list?.forEach((mon, index) => {
+        assert(!/[a-z]/i.test(mon.name.ko), `${era.id} ${type}: 한국어 이름 없음 ${mon.name.ko}`);
         assert(pokemonIds.has(mon.pokemonId), `${era.id} ${type}: 없는 포켓몬 ${mon.pokemonId}`);
         assert(
           index === 0 || list[index - 1].usage >= mon.usage,

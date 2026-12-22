@@ -12,7 +12,13 @@ import {
   fetchPokemonList,
   fetchPokemonSpecies,
 } from '@/lib/api';
-import type { EvolutionChain, PokemonAll, PokemonDetailType, PokemonSpecies } from '@/lib/types';
+import type {
+  EvolutionChain,
+  PokemonAll,
+  PokemonDetailType,
+  PokemonForm,
+  PokemonSpecies,
+} from '@/lib/types';
 import { extractIdFromUrl } from '@/lib/utils';
 
 export const usePokemon = (nameOrId?: string) =>
@@ -28,6 +34,16 @@ export const usePokemonSpecies = (nameOrId?: string) =>
     queryFn: () => fetchPokemonSpecies(nameOrId as string),
     enabled: !!nameOrId,
   });
+
+// 기본 모습은 종 이름을 그대로 쓰므로 조회하지 않는다
+export const usePokemonForm = (pokemon?: PokemonDetailType) => {
+  const formUrl = pokemon && !pokemon.is_default ? pokemon.forms[0].url : undefined;
+  return useQuery<PokemonForm>({
+    queryKey: ['pokemon-form', formUrl],
+    queryFn: () => fetchByUrl<PokemonForm>(formUrl as string),
+    enabled: !!formUrl,
+  });
+};
 
 export const usePokemonByType = (type?: string) =>
   useQuery({

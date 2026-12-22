@@ -1,6 +1,7 @@
 import type {
   PokemonAll,
   PokemonDetailType,
+  PokemonForm,
   PokemonSpecies,
   PokemonTypeResponse,
 } from '@/lib/types';
@@ -43,6 +44,16 @@ export async function fetchPokemonSpecies(
   options?: RequestInit,
 ): Promise<PokemonSpecies> {
   return fetchApi<PokemonSpecies>(`${POKEAPI_BASE}/pokemon-species/${id}`, options);
+}
+
+// 상세 화면용 조회. 워시로토무처럼 기본이 아닌 모습은 종 번호가 달라 종을 이름으로 찾는다
+export async function fetchPokemonDetail(nameOrId: string, options?: RequestInit) {
+  const pokemon = await fetchPokemon(nameOrId, options);
+  const [species, form] = await Promise.all([
+    fetchPokemonSpecies(pokemon.species.name, options),
+    pokemon.is_default ? undefined : fetchByUrl<PokemonForm>(pokemon.forms[0].url, options),
+  ]);
+  return { pokemon, species, form };
 }
 
 // 특정 타입에 속하는 포켓몬 목록 및 타입 다국어 이름 조회 (GET /type/{id or name})

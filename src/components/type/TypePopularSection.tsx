@@ -40,7 +40,7 @@ export default function TypePopularSection({ type, eraId }: TypePopularSectionPr
           {popularPokemon.map((pokemon) => (
             <li key={pokemon.pokemonId}>
               <Link
-                href={`/${language}/pokemon/${pokemon.speciesId}`}
+                href={`/${language}/pokemon/${pokemon.pokemonId}`}
                 className="flex flex-col items-center text-center"
               >
                 <img src={getSpriteUrl(pokemon.pokemonId)} alt="" width={80} height={80} />

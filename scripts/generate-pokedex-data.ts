@@ -2,6 +2,7 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getFormDisplayName } from '../src/lib/utils';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 같은 결과를 재현할 수 있도록 PokeAPI 커밋을 고정. 최신화할 때 이 값을 바꾼다
@@ -432,12 +433,8 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
   };
   const getPopularName = (mon: PokemonEntry, language: 'ko' | 'en') => {
     const name = mon.name[language];
-    if (mon.isBase) return name;
-    // PokeAPI에 한국어 이름이 없는 모습
-    const form = mon.form[language] ?? (mon.form.en === 'Hisuian Form' ? '히스이의 모습' : null);
-    if (!name || !form) throw new Error(`${mon.id}: ${language} 이름이 없습니다`);
-    // 워시로토무처럼 모습 이름에 포켓몬 이름이 들어 있으면 그대로 쓴다
-    return form.includes(name) ? form : `${name} (${form})`;
+    if (!name) throw new Error(`${mon.id}: ${language} 이름이 없습니다`);
+    return mon.isBase ? name : getFormDisplayName(name, mon.form, language);
   };
   const popular = Object.fromEntries(
     await Promise.all(
@@ -452,7 +449,6 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
             .slice(0, POPULAR_LIMIT)
             .map(({ mon, usage }) => ({
               pokemonId: mon.pokemonId,
-              speciesId: mon.speciesId,
               name: { ko: getPopularName(mon, 'ko'), en: getPopularName(mon, 'en') },
               usage: Math.round(usage),
             })),
@@ -468,7 +464,6 @@ import type { TypeEraId } from '@/constants/typeChart';
 
 interface PopularPokemon {
   pokemonId: number;
-  speciesId: number;
   name: { ko: string; en: string };
   // 이 포켓몬을 넣은 팀의 비율(%)
   usage: number;

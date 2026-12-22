@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import PokemonTypeLabel from '@/components/pokemon/PokemonTypeLabel';
 import { useLang } from '@/hooks/useLang';
-import { useLocalizedList } from '@/hooks/useLocalizedList';
-import { usePokemon, usePokemonSpecies } from '@/hooks/useQueries';
-import type { PokemonName, PokemonType } from '@/lib/types';
-import { getAnimatedSpriteUrl, hasAnimatedSprite } from '@/lib/utils';
+import { usePokemon, usePokemonForm, usePokemonSpecies } from '@/hooks/useQueries';
+import type { PokemonType } from '@/lib/types';
+import { getAnimatedSpriteUrl, getLocalizedPokemonInfo, hasAnimatedSprite } from '@/lib/utils';
 
 interface PokemonCardProps {
   pokemonIndex: string;
@@ -18,7 +17,11 @@ export default function PokemonCard({ pokemonIndex }: PokemonCardProps) {
   const { data: pokemonInfo } = usePokemon(pokemonIndex);
   const { data: speciesInfo } = usePokemonSpecies(pokemonInfo?.species?.name);
   const pokemonId = pokemonInfo?.id ?? pokemonIndex;
-  const localizedNames: PokemonName[] = useLocalizedList(speciesInfo?.names);
+  const { data: formInfo } = usePokemonForm(pokemonInfo);
+  const name =
+    pokemonInfo && speciesInfo
+      ? getLocalizedPokemonInfo(pokemonInfo, speciesInfo, language, formInfo).name
+      : '';
   const spriteUrl = getAnimatedSpriteUrl(pokemonInfo);
 
   return (
@@ -29,9 +32,9 @@ export default function PokemonCard({ pokemonIndex }: PokemonCardProps) {
             src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
             alt="포켓볼"
           />
-          <span className="font-galmuri">{localizedNames[0]?.name}</span>
+          <span className="font-galmuri">{name}</span>
         </div>
-        <span className="font-galmuri"># {pokemonInfo?.id ?? pokemonIndex}</span>
+        <span className="font-galmuri"># {speciesInfo?.id ?? pokemonIndex}</span>
         <div className="p-5 h-[160px] flex items-center justify-center">
           <LazyLoadImage
             key={pokemonInfo?.id}

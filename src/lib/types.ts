@@ -135,6 +135,10 @@ export interface PokemonDetailType {
   weight: number;
 }
 
+export interface PokemonForm {
+  form_names: PokemonName[];
+}
+
 export interface PokemonSpecies {
   id: number;
   name: string;
