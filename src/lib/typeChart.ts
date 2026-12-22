@@ -15,8 +15,7 @@ interface TypeMatchups {
 
 interface TypeMatchupChange {
   type: PokemonTypeName;
-  // 이전 시기에 없던 타입은 null
-  before: number | null;
+  before: number;
   after: number;
 }
 
@@ -68,23 +67,32 @@ export const getDamageTaken = (
     }))
     .filter((group) => group.types.length > 0);
 
-// 바로 이전 시기와 비교해 달라진 상성
+const getPreviousEra = (eraId: TypeEraId) =>
+  TYPE_ERAS[TYPE_ERAS.findIndex((era) => era.id === eraId) - 1];
+
+// 바로 이전 시기에는 없던 속성인지
+export const isNewTypeInEra = (type: PokemonTypeName, eraId: TypeEraId): boolean => {
+  const previousEra = getPreviousEra(eraId);
+  return previousEra !== undefined && !isTypeInEra(type, previousEra.id);
+};
+
+// 바로 이전 시기와 비교해 달라진 상성. 새로 생긴 속성은 비교할 상성이 없어 뺀다
 export const getTypeMatchupChanges = (
   type: PokemonTypeName,
   eraId: TypeEraId,
   direction: AttackDirection,
 ): TypeMatchupChange[] => {
-  const previousEra = TYPE_ERAS[TYPE_ERAS.findIndex((era) => era.id === eraId) - 1];
+  const previousEra = getPreviousEra(eraId);
   if (!previousEra || !isTypeInEra(type, previousEra.id)) return [];
 
-  return POKEMON_TYPE_LIST.filter((other) => isTypeInEra(other, eraId)).flatMap((other) => {
-    const [attacker, defender] = direction === 'attack' ? [type, other] : [other, type];
-    const after = getTypeMultiplier(eraId, attacker, defender);
-    const before = isTypeInEra(other, previousEra.id)
-      ? getTypeMultiplier(previousEra.id, attacker, defender)
-      : null;
-    return (before ?? 1) === after ? [] : [{ type: other, before, after }];
-  });
+  return POKEMON_TYPE_LIST.filter((other) => isTypeInEra(other, previousEra.id)).flatMap(
+    (other) => {
+      const [attacker, defender] = direction === 'attack' ? [type, other] : [other, type];
+      const after = getTypeMultiplier(eraId, attacker, defender);
+      const before = getTypeMultiplier(previousEra.id, attacker, defender);
+      return before === after ? [] : [{ type: other, before, after }];
+    },
+  );
 };
 
 export const getTypeLabel = (type: string, language: string): string =>

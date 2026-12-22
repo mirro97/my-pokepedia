@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import TypeIcon from '@/components/type/TypeIcon';
+import TypeTag from '@/components/type/TypeTag';
+import TypeWindow from '@/components/type/TypeWindow';
 import { POKEMON_TYPE_LIST } from '@/constants/pokemon';
 import { SITE_URL } from '@/constants/site';
-import { TYPE_GUIDES } from '@/constants/typeGuide';
+import { TYPE_GUIDES, TYPE_MASCOT_IDS } from '@/constants/typeGuide';
 import type { Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { getTypeLabel } from '@/lib/typeChart';
+import { getAnimatedSpriteUrlById } from '@/lib/utils';
 
 export const runtime = 'edge';
 
@@ -44,17 +45,21 @@ export default async function TypeGuidePage({ params }: TypeGuidePageProps) {
     <div className="pb-20 pt-6 md:pt-8">
       <h1 className="text-xl font-bold leading-tight tracking-tight">{dictionary.typeGuide}</h1>
       <p className="mt-1.5 break-keep text-muted-foreground">{dictionary.typeGuideDescription}</p>
-      <ul className="mt-5 grid gap-x-9 md:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
+      <ul className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         {POKEMON_TYPE_LIST.map((type) => (
-          <li key={type} className="border-b">
+          <li key={type}>
             <Link
               href={`/${language}/types/${type}`}
-              className="flex h-full items-start gap-2.5 px-2 py-4 hover:bg-accent"
+              className="flex h-full items-center gap-3.5 rounded-xl border bg-card p-2 pr-4 shadow-sm hover:bg-accent"
             >
-              <TypeIcon type={type} className="size-8 text-type" />
+              <TypeWindow
+                type={type}
+                spriteUrl={getAnimatedSpriteUrlById(TYPE_MASCOT_IDS[type])}
+                className="size-[108px]"
+              />
               <span className="break-keep text-sm text-muted-foreground">
-                <span className="block text-base font-semibold text-foreground">
-                  {getTypeLabel(type, language)}
+                <span className="mb-1 block">
+                  <TypeTag type={type} language={language} />
                 </span>
                 {TYPE_GUIDES[type].summary[language]}
               </span>

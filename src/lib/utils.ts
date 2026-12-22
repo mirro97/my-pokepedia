@@ -106,3 +106,6 @@ export const getTypeColorStyle = (type: string): CSSProperties | undefined => {
 
 export const getSpriteUrl = (pokemonId: number | string): string =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`;
+
+export const getAnimatedSpriteUrlById = (pokemonId: number): string =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pokemonId}.gif`;

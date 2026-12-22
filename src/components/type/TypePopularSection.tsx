@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
+import TypeWindow from '@/components/type/TypeWindow';
 import Section from '@/components/ui/Section';
 import type { PokemonTypeName } from '@/constants/pokemon';
 import { POPULAR_POKEMON, POPULAR_POKEMON_SOURCE } from '@/constants/popularPokemon';
@@ -36,19 +37,17 @@ export default function TypePopularSection({ type, eraId }: TypePopularSectionPr
         {translate(BASIS_LABELS[eraId])} {translate('typeGuidePopularNote')}
       </p>
       {popularPokemon.length > 0 ? (
-        <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <ol className="scrollbar-hidden -mx-4 mt-4 grid auto-cols-[136px] grid-flow-col gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid-flow-row md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
           {popularPokemon.map((pokemon) => (
             <li key={pokemon.pokemonId}>
               <Link
                 href={`/${language}/pokemon/${pokemon.pokemonId}`}
-                className="flex h-full flex-col items-center rounded-lg border px-1.5 py-3 text-center hover:bg-accent"
+                className="flex h-full flex-col rounded-xl border bg-card p-2 text-center shadow-sm hover:bg-accent"
               >
-                <img
-                  src={getSpriteUrl(pokemon.pokemonId)}
-                  alt=""
-                  width={96}
-                  height={96}
-                  className="pixelated"
+                <TypeWindow
+                  type={type}
+                  spriteUrl={getSpriteUrl(pokemon.pokemonId)}
+                  className="mb-2 h-[120px]"
                 />
                 <span className="break-keep font-galmuri text-[15px]">
                   {pokemon.name[language]}

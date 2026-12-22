@@ -192,3 +192,25 @@ export const TYPE_GUIDES: Record<PokemonTypeName, TypeGuide> = {
     traits: [],
   },
 };
+
+// 속성을 대표해 보여줄 포켓몬. 5세대 움직이는 도트가 있는 포켓몬으로 고른다
+export const TYPE_MASCOT_IDS: Record<PokemonTypeName, number> = {
+  normal: 143,
+  fighting: 448,
+  flying: 18,
+  poison: 109,
+  ground: 104,
+  rock: 185,
+  bug: 127,
+  ghost: 94,
+  steel: 208,
+  fire: 4,
+  water: 7,
+  grass: 152,
+  electric: 25,
+  psychic: 150,
+  ice: 471,
+  dragon: 147,
+  dark: 197,
+  fairy: 700,
+};

@@ -62,6 +62,13 @@
     overflow-y: scroll;
   }
 
+  a,
+  button,
+  summary {
+    transition: 200ms ease-out;
+    transition-property: color, background-color, border-color, opacity;
+  }
+
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 1px;
@@ -70,12 +77,21 @@
 
 @layer components {
   /* 카드 기울기와 홀로그램. --pointer-x/y, --tilt-x/y, --active는 useHoloTilt가 바꾼다 */
-  .holo-card {
+  .holo-card,
+  .holo-card-still {
     --pointer-x: 50%;
     --pointer-y: 50%;
     --tilt-x: 0deg;
     --tilt-y: 0deg;
     --active: 0;
+  }
+
+  /* 기울지 않고 그림 창만 쓰는 곳 */
+  .holo-card-still {
+    @apply flex shrink-0;
+  }
+
+  .holo-card {
     aspect-ratio: 63 / 88;
     perspective: 900px;
     touch-action: pan-y;
@@ -151,6 +167,14 @@
     --accent-start: 40%;
   }
 
+  /* 속성 색을 옅게 깐 배경 */
+  .type-tint {
+    background: oklch(
+      max(var(--type-lightness, 0.67), 0.58) var(--type-chroma, 0) var(--type-hue, 0) /
+      0.12
+    );
+  }
+
   .holo-card-foil::after {
     content: "";
     position: absolute;
@@ -188,6 +212,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    a,
+    button,
+    summary {
+      transition: none;
+    }
+
     .holo-card-face {
       transform: none;
     }
