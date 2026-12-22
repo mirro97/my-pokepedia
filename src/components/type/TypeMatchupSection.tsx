@@ -45,9 +45,7 @@ function TypeMatchupList({ type, eraId, direction }: TypeMatchupListProps) {
   const translate = useDictionary();
   const labels = MATCHUP_LABELS[direction];
   const matchups = getTypeMatchups(type, eraId, direction);
-  const changes = getTypeMatchupChanges(type, eraId).filter(
-    (change) => change.direction === direction,
-  );
+  const changes = getTypeMatchupChanges(type, eraId, direction);
 
   return (
     <div>

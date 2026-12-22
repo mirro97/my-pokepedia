@@ -6,6 +6,7 @@ import { POKEMON_TYPE_BG } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
 import { getTypeLabel } from '@/lib/typeChart';
 import type { PokemonType } from '@/lib/types';
+import { getTypeIconUrl } from '@/lib/utils';
 
 interface PokemonTypeLabelProps {
   typeData: PokemonType;
@@ -28,7 +29,7 @@ export default function PokemonTypeLabel({ typeData, onClick }: PokemonTypeLabel
       {typeName !== 'unknown' && typeName !== 'shadow' && (
         <LazyLoadImage
           key={typeName}
-          src={`/images/pokemon-type-images/${typeName}.svg`}
+          src={getTypeIconUrl(typeName)}
           alt={typeName}
           className="mr-1"
           width={20}

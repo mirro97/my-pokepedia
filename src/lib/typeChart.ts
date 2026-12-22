@@ -14,14 +14,12 @@ interface TypeMatchups {
 }
 
 interface TypeMatchupChange {
-  direction: AttackDirection;
   type: PokemonTypeName;
   // 이전 시기에 없던 타입은 null
   before: number | null;
   after: number;
 }
 
-// 문자열이 도감에 있는 18개 타입 중 하나인지 확인
 export const isPokemonTypeName = (value: string): value is PokemonTypeName =>
   (POKEMON_TYPE_LIST as readonly string[]).includes(value);
 
@@ -57,20 +55,19 @@ export const getTypeMatchups = (
 export const getTypeMatchupChanges = (
   type: PokemonTypeName,
   eraId: TypeEraId,
+  direction: AttackDirection,
 ): TypeMatchupChange[] => {
   const previousEra = TYPE_ERAS[TYPE_ERAS.findIndex((era) => era.id === eraId) - 1];
   if (!previousEra || !isTypeInEra(type, previousEra.id)) return [];
 
-  return (['attack', 'defense'] as const).flatMap((direction) =>
-    POKEMON_TYPE_LIST.filter((other) => isTypeInEra(other, eraId)).flatMap((other) => {
-      const [attacker, defender] = direction === 'attack' ? [type, other] : [other, type];
-      const after = getTypeMultiplier(eraId, attacker, defender);
-      const before = isTypeInEra(other, previousEra.id)
-        ? getTypeMultiplier(previousEra.id, attacker, defender)
-        : null;
-      return (before ?? 1) === after ? [] : [{ direction, type: other, before, after }];
-    }),
-  );
+  return POKEMON_TYPE_LIST.filter((other) => isTypeInEra(other, eraId)).flatMap((other) => {
+    const [attacker, defender] = direction === 'attack' ? [type, other] : [other, type];
+    const after = getTypeMultiplier(eraId, attacker, defender);
+    const before = isTypeInEra(other, previousEra.id)
+      ? getTypeMultiplier(previousEra.id, attacker, defender)
+      : null;
+    return (before ?? 1) === after ? [] : [{ type: other, before, after }];
+  });
 };
 
 export const getTypeLabel = (type: string, language: string): string =>

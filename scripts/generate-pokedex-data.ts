@@ -13,6 +13,7 @@ const LANGUAGE_KO = '3';
 const LANGUAGE_EN = '9';
 // 19 이후는 스텔라·??? 등 일반 상성표에 없는 타입
 const LAST_TYPE_ID = 18;
+// 바꾸면 사전의 typeGuidePopularGen9 문구도 함께 고친다
 const LATEST_GENERATION = 9;
 
 // 상성이 실제로 바뀐 시점으로 묶은 시기
@@ -28,6 +29,7 @@ const USAGE_BASE = `https://www.smogon.com/stats/${USAGE_MONTH}`;
 // 시기마다 마지막 세대의 싱글 배틀(OU)을 대표로 쓴다
 const USAGE_GENERATIONS = TYPE_ERAS.map((era) => ({ eraId: era.id, generation: era.to }));
 const POPULAR_LIMIT = 5;
+// 바꾸면 사전의 typeGuidePopularNone 문구도 함께 고친다
 const POPULAR_MIN_USAGE = 1;
 
 type Row = Record<string, string>;
@@ -211,6 +213,15 @@ async function main() {
       'pokemon_form_types',
       'pokemon_types_past',
     ].map(fetchCsv),
+  );
+
+  // 받지 못했을 때 일부 파일만 새로 쓰이지 않도록 쓰기 전에 모두 받는다
+  const usages = await Promise.all(
+    USAGE_GENERATIONS.map(async ({ eraId, generation }) => ({
+      eraId,
+      generation,
+      usage: await fetchUsage(generation),
+    })),
   );
 
   // 타입 상성
@@ -427,8 +438,8 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
     const found =
       candidates.find((mon) => toKey(mon.id) === key) ??
       candidates.find((mon) => mon.isBase) ??
-      candidates[0];
-    if (!found) throw new Error(`통계의 포켓몬을 찾을 수 없습니다: ${name}`);
+      (candidates.length === 1 ? candidates[0] : undefined);
+    if (!found) throw new Error(`통계의 포켓몬을 하나로 정할 수 없습니다: ${name}`);
     return found;
   };
   const getPopularName = (mon: PokemonEntry, language: 'ko' | 'en') => {
@@ -437,25 +448,23 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
     return mon.isBase ? name : getFormDisplayName(name, mon.form, language);
   };
   const popular = Object.fromEntries(
-    await Promise.all(
-      USAGE_GENERATIONS.map(async ({ eraId, generation }) => {
-        const used = (await fetchUsage(generation))
-          .filter(({ usage }) => usage >= POPULAR_MIN_USAGE)
-          .map(({ name, usage }) => ({ mon: findPokemon(name), usage }));
-        const byType = Object.keys(charts[eraId]).map((type) => [
-          type,
-          used
-            .filter(({ mon }) => getTypesIn(mon, generation).includes(type))
-            .slice(0, POPULAR_LIMIT)
-            .map(({ mon, usage }) => ({
-              pokemonId: mon.pokemonId,
-              name: { ko: getPopularName(mon, 'ko'), en: getPopularName(mon, 'en') },
-              usage: Math.round(usage),
-            })),
-        ]);
-        return [eraId, Object.fromEntries(byType)];
-      }),
-    ),
+    usages.map(({ eraId, generation, usage: rows }) => {
+      const used = rows
+        .filter(({ usage }) => usage >= POPULAR_MIN_USAGE)
+        .map(({ name, usage }) => ({ mon: findPokemon(name), usage }));
+      const byType = Object.keys(charts[eraId]).map((type) => [
+        type,
+        used
+          .filter(({ mon }) => getTypesIn(mon, generation).includes(type))
+          .slice(0, POPULAR_LIMIT)
+          .map(({ mon, usage }) => ({
+            pokemonId: mon.pokemonId,
+            name: { ko: getPopularName(mon, 'ko'), en: getPopularName(mon, 'en') },
+            usage: Math.round(usage),
+          })),
+      ]);
+      return [eraId, Object.fromEntries(byType)];
+    }),
   );
   writeConstant(
     'popularPokemon.ts',

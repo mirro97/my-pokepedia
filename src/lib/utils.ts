@@ -87,5 +87,7 @@ export const getLocalizedPokemonInfo = (
   return { name, description, image };
 };
 
+export const getTypeIconUrl = (type: string): string => `/images/pokemon-type-images/${type}.svg`;
+
 export const getSpriteUrl = (pokemonId: number | string): string =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`;

@@ -79,10 +79,6 @@
     }
   ],
   "files": {
-    "includes": [
-      "src/**",
-      "scripts/**",
-      "middleware.ts"
-    ]
+    "includes": ["src/**", "scripts/**", "middleware.ts"]
   }
 }
