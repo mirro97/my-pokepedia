@@ -46,12 +46,17 @@ export async function fetchPokemonSpecies(
   return fetchApi<PokemonSpecies>(`${POKEAPI_BASE}/pokemon-species/${id}`, options);
 }
 
+// 기본 모습은 종 이름을 그대로 쓰므로 모습 정보를 조회하지 않는다
+export const getFormUrl = (pokemon: PokemonDetailType): string | undefined =>
+  pokemon.is_default ? undefined : pokemon.forms[0].url;
+
 // 상세 화면용 조회. 워시로토무처럼 기본이 아닌 모습은 종 번호가 달라 종을 이름으로 찾는다
 export async function fetchPokemonDetail(nameOrId: string, options?: RequestInit) {
   const pokemon = await fetchPokemon(nameOrId, options);
+  const formUrl = getFormUrl(pokemon);
   const [species, form] = await Promise.all([
     fetchPokemonSpecies(pokemon.species.name, options),
-    pokemon.is_default ? undefined : fetchByUrl<PokemonForm>(pokemon.forms[0].url, options),
+    formUrl ? fetchByUrl<PokemonForm>(formUrl, options) : undefined,
   ]);
   return { pokemon, species, form };
 }

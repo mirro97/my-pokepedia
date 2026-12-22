@@ -11,6 +11,7 @@ import {
   fetchPokemonByType,
   fetchPokemonList,
   fetchPokemonSpecies,
+  getFormUrl,
 } from '@/lib/api';
 import type {
   EvolutionChain,
@@ -35,9 +36,8 @@ export const usePokemonSpecies = (nameOrId?: string) =>
     enabled: !!nameOrId,
   });
 
-// 기본 모습은 종 이름을 그대로 쓰므로 조회하지 않는다
 export const usePokemonForm = (pokemon?: PokemonDetailType) => {
-  const formUrl = pokemon && !pokemon.is_default ? pokemon.forms[0].url : undefined;
+  const formUrl = pokemon && getFormUrl(pokemon);
   return useQuery<PokemonForm>({
     queryKey: ['pokemon-form', formUrl],
     queryFn: () => fetchByUrl<PokemonForm>(formUrl as string),

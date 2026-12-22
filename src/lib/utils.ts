@@ -29,6 +29,10 @@ export const getErrorStatus = (error: unknown): number | undefined =>
 const findLocalizedName = (names: PokemonName[] | undefined, language: string) =>
   names?.find((entry) => entry.language.name === language)?.name;
 
+// 파트너 피카츄처럼 form_names가 비어 있고 names에만 이름이 있는 모습도 있다
+const findFormName = (form: PokemonForm, language: string) =>
+  findLocalizedName(form.form_names, language) || findLocalizedName(form.names, language);
+
 // PokeAPI에 한국어 이름이 없는 모습
 const MISSING_KO_FORM_NAMES: Record<string, string> = {
   'Hisuian Form': '히스이의 모습',
@@ -50,8 +54,9 @@ export const getFormDisplayName = (
   form: { ko?: string | null; en?: string | null },
   language: string,
 ): string => {
-  if (!form.en) return name;
-  const formName = language === 'ko' ? form.ko || getMissingKoFormName(name, form.en) : form.en;
+  const koName = form.ko || (form.en && getMissingKoFormName(name, form.en));
+  const formName = language === 'ko' ? koName : form.en;
+  if (!formName) return name;
   return formName.includes(name) ? formName : `${name} (${formName})`;
 };
 
@@ -67,8 +72,8 @@ export const getLocalizedPokemonInfo = (
     ? getFormDisplayName(
         speciesName,
         {
-          ko: findLocalizedName(form.form_names, 'ko'),
-          en: findLocalizedName(form.form_names, 'en'),
+          ko: findFormName(form, 'ko'),
+          en: findFormName(form, 'en'),
         },
         language,
       )

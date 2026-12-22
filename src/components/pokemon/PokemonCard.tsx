@@ -6,7 +6,12 @@ import PokemonTypeLabel from '@/components/pokemon/PokemonTypeLabel';
 import { useLang } from '@/hooks/useLang';
 import { usePokemon, usePokemonForm, usePokemonSpecies } from '@/hooks/useQueries';
 import type { PokemonType } from '@/lib/types';
-import { getAnimatedSpriteUrl, getLocalizedPokemonInfo, hasAnimatedSprite } from '@/lib/utils';
+import {
+  extractIdFromUrl,
+  getAnimatedSpriteUrl,
+  getLocalizedPokemonInfo,
+  hasAnimatedSprite,
+} from '@/lib/utils';
 
 interface PokemonCardProps {
   pokemonIndex: string;
@@ -17,9 +22,9 @@ export default function PokemonCard({ pokemonIndex }: PokemonCardProps) {
   const { data: pokemonInfo } = usePokemon(pokemonIndex);
   const { data: speciesInfo } = usePokemonSpecies(pokemonInfo?.species?.name);
   const pokemonId = pokemonInfo?.id ?? pokemonIndex;
-  const { data: formInfo } = usePokemonForm(pokemonInfo);
+  const { data: formInfo, isLoading: isFormLoading } = usePokemonForm(pokemonInfo);
   const name =
-    pokemonInfo && speciesInfo
+    pokemonInfo && speciesInfo && !isFormLoading
       ? getLocalizedPokemonInfo(pokemonInfo, speciesInfo, language, formInfo).name
       : '';
   const spriteUrl = getAnimatedSpriteUrl(pokemonInfo);
@@ -34,7 +39,9 @@ export default function PokemonCard({ pokemonIndex }: PokemonCardProps) {
           />
           <span className="font-galmuri">{name}</span>
         </div>
-        <span className="font-galmuri"># {speciesInfo?.id ?? pokemonIndex}</span>
+        <span className="font-galmuri">
+          # {pokemonInfo ? extractIdFromUrl(pokemonInfo.species.url) : pokemonIndex}
+        </span>
         <div className="p-5 h-[160px] flex items-center justify-center">
           <LazyLoadImage
             key={pokemonInfo?.id}

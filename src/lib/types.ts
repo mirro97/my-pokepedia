@@ -137,6 +137,7 @@ export interface PokemonDetailType {
 
 export interface PokemonForm {
   form_names: PokemonName[];
+  names: PokemonName[];
 }
 
 export interface PokemonSpecies {
