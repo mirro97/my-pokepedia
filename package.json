@@ -11,10 +11,10 @@
     "generate-names": "tsx scripts/generate-pokemon-names.ts",
     "generate-data": "tsx scripts/generate-pokedex-data.ts",
     "check-data": "tsx scripts/check-pokedex-data.ts",
-    "format": "biome format --write ./src",
-    "lint": "biome lint ./src",
-    "check": "biome check --write ./src",
-    "check:ci": "biome check ./src"
+    "format": "biome format --write ./src ./scripts ./middleware.ts",
+    "lint": "biome lint ./src ./scripts ./middleware.ts",
+    "check": "biome check --write ./src ./scripts ./middleware.ts",
+    "check:ci": "biome check ./src ./scripts ./middleware.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
