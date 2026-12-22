@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
-import TypeChangeSection from '@/components/type/TypeChangeSection';
 import TypeIcon from '@/components/type/TypeIcon';
 import TypeMatchupSection from '@/components/type/TypeMatchupSection';
 import TypePopularSection from '@/components/type/TypePopularSection';
-import TypeSection from '@/components/type/TypeSection';
 import type { PokemonTypeName } from '@/constants/pokemon';
 import { LATEST_TYPE_ERA_ID, TYPE_ERAS, TYPE_LEGACY_DAMAGE_CLASS } from '@/constants/typeChart';
 import { TYPE_GUIDES } from '@/constants/typeGuide';
@@ -37,72 +35,63 @@ export default function TypeGuideDetail({ type }: TypeGuideDetailProps) {
   const eraId =
     TYPE_ERAS.find(({ id }) => id === era && isTypeInEra(type, id))?.id ?? LATEST_TYPE_ERA_ID;
   const guide = TYPE_GUIDES[type];
-  const traits = eraId === LATEST_TYPE_ERA_ID ? guide.traits : [];
   const legacyClass = TYPE_LEGACY_DAMAGE_CLASS[type];
 
   return (
-    <div className="w-full max-w-screen-lg mx-auto py-24 px-4 sm:px-12 flex-1 space-y-6">
+    <div className="w-full max-w-screen-lg mx-auto py-24 px-4 sm:px-12 flex-1 space-y-8">
       <Link href={`/${language}/types`} className="text-brand font-semibold">
         ← {translate('typeGuideBack')}
       </Link>
 
-      <section className="p-5 bg-white rounded-2xl shadow-md">
+      <div>
         <div className="flex items-center gap-3">
           <TypeIcon type={type} />
           <h1 className="text-2xl font-bold">{getTypeLabel(type, language)}</h1>
         </div>
-        <div className="mt-4 text-sm text-brand">{translate('typeGuideLatestBasis')}</div>
-        <div className="mt-1 text-base">{guide.summary[language]}</div>
-        <div className="mt-4 font-semibold">
-          {translate('typeGuideRole')}: {translate(ROLE_LABELS[guide.role])}
-        </div>
-        <div className="mt-1 text-sm text-brand">{translate('typeGuideRoleNote')}</div>
-      </section>
-
-      <fieldset className="grid grid-cols-3 gap-2">
-        <legend className="sr-only">{translate('typeGuideEra')}</legend>
-        {TYPE_ERAS.map((era) => (
-          <button
-            key={era.id}
-            type="button"
-            disabled={!isTypeInEra(type, era.id)}
-            aria-pressed={era.id === eraId}
-            onClick={() => window.history.replaceState(null, '', `?era=${era.id}`)}
-            className={`px-2 py-3 rounded-xl shadow-md disabled:opacity-40 disabled:cursor-not-allowed ${
-              era.id === eraId ? 'bg-brand text-white' : 'bg-white'
-            }`}
-          >
-            <span className="font-bold">{translate(ERA_LABELS[era.id].name)}</span>
-            <span className="mt-1 text-xs">{translate(ERA_LABELS[era.id].games)}</span>
-          </button>
-        ))}
-      </fieldset>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <TypeMatchupSection type={type} eraId={eraId} direction="attack" />
-        <TypeMatchupSection type={type} eraId={eraId} direction="defense" />
+        <div className="mt-4 text-lg font-semibold break-keep">{guide.summary[language]}</div>
+        <ul className="mt-3 pl-5 list-disc space-y-1 break-keep">
+          <li>
+            {translate('typeGuideRole')}: <b>{translate(ROLE_LABELS[guide.role])}</b>.{' '}
+            {translate('typeGuideRoleNote')}
+          </li>
+          {guide.traits.map((trait) => (
+            <li key={trait.en}>{trait[language]}</li>
+          ))}
+          {legacyClass && (
+            <li>
+              {translate(
+                legacyClass === 'physical' ? 'typeGuideLegacyPhysical' : 'typeGuideLegacySpecial',
+              )}
+            </li>
+          )}
+        </ul>
+        <div className="mt-3 text-sm text-brand">{translate('typeGuideLatestBasis')}</div>
       </div>
 
-      <TypeChangeSection type={type} eraId={eraId} />
-
-      <TypePopularSection type={type} eraId={eraId} />
-
-      {(traits.length > 0 || legacyClass) && (
-        <TypeSection title={translate('typeGuideTraits')}>
-          <ul className="mt-3 pl-5 list-disc space-y-2">
-            {traits.map((trait) => (
-              <li key={trait.en}>{trait[language]}</li>
-            ))}
-            {legacyClass && (
-              <li>
-                {translate(
-                  legacyClass === 'physical' ? 'typeGuideLegacyPhysical' : 'typeGuideLegacySpecial',
-                )}
-              </li>
-            )}
-          </ul>
-        </TypeSection>
-      )}
+      <div className="bg-white rounded-2xl shadow-md divide-y divide-solid divide-header-border">
+        <fieldset className="grid grid-cols-3">
+          <legend className="sr-only">{translate('typeGuideEra')}</legend>
+          {TYPE_ERAS.map((era) => (
+            <button
+              key={era.id}
+              type="button"
+              disabled={!isTypeInEra(type, era.id)}
+              aria-pressed={era.id === eraId}
+              onClick={() => window.history.replaceState(null, '', `?era=${era.id}`)}
+              className={`flex flex-col items-center px-2 py-4 border-solid border-b-[3px] break-keep disabled:opacity-40 disabled:cursor-not-allowed ${
+                era.id === eraId
+                  ? 'border-brand text-brand'
+                  : 'border-transparent hover:border-header-border'
+              }`}
+            >
+              <span className="font-bold">{translate(ERA_LABELS[era.id].name)}</span>
+              <span className="mt-1 text-xs">{translate(ERA_LABELS[era.id].games)}</span>
+            </button>
+          ))}
+        </fieldset>
+        <TypeMatchupSection type={type} eraId={eraId} />
+        <TypePopularSection type={type} eraId={eraId} />
+      </div>
 
       <Link
         href={`/${language}/pokemon/type/${type}`}

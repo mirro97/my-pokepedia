@@ -7,7 +7,7 @@ interface TypeSectionProps {
 
 export default function TypeSection({ title, children }: TypeSectionProps) {
   return (
-    <section className="p-5 bg-white rounded-2xl shadow-md">
+    <section className="p-5 sm:p-8">
       <h2 className="text-lg font-bold">{title}</h2>
       {children}
     </section>

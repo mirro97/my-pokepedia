@@ -53,13 +53,13 @@ export const getTypeMatchups = (
   return { double: findBy(2), half: findBy(0.5), none: findBy(0) };
 };
 
-// 바로 이전 시기와 비교해 달라진 상성. 비교할 이전 시기가 없으면 null
+// 바로 이전 시기와 비교해 달라진 상성
 export const getTypeMatchupChanges = (
   type: PokemonTypeName,
   eraId: TypeEraId,
-): TypeMatchupChange[] | null => {
+): TypeMatchupChange[] => {
   const previousEra = TYPE_ERAS[TYPE_ERAS.findIndex((era) => era.id === eraId) - 1];
-  if (!previousEra || !isTypeInEra(type, previousEra.id)) return null;
+  if (!previousEra || !isTypeInEra(type, previousEra.id)) return [];
 
   return (['attack', 'defense'] as const).flatMap((direction) =>
     POKEMON_TYPE_LIST.filter((other) => isTypeInEra(other, eraId)).flatMap((other) => {
