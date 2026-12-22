@@ -6,7 +6,7 @@
   "searchFailedHint": "잠시 후 다시 시도해 주세요.",
   "pokemonNotFoundHint": "주소의 번호를 다시 확인해 주세요.",
   "pokemon": "포켓몬",
-  "typeFilter": "속성으로 찾기",
+  "typeFilter": "속성 필터",
   "backToList": "목록으로",
   "previous": "이전",
   "next": "다음",

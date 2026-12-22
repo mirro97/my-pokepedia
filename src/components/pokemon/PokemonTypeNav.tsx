@@ -7,26 +7,25 @@ import { POKEMON_TYPE_LIST } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
 import { getTypeLabel } from '@/lib/typeChart';
 
-const LAYOUT_CLASS_NAMES = {
-  row: '-mx-1.5 flex flex-wrap justify-between py-1',
-  grid: '-mx-1.5 grid grid-cols-3 min-[560px]:grid-cols-6 lg:grid-cols-9',
-};
+// 영어 이름은 길어서 9칸이 되는 기준이 다르고, 넓은 화면에서도 한 줄에 다 들어가지 않는다
+const COLUMN_CLASS_NAMES = { ko: 'md:grid-cols-9', en: 'lg:grid-cols-9' };
+const SINGLE_ROW_CLASS_NAMES = { ko: 'xl:flex xl:justify-between', en: '' };
 
 interface PokemonTypeNavProps {
   selectedType?: string;
-  layout: keyof typeof LAYOUT_CLASS_NAMES;
+  layout: 'row' | 'grid';
 }
 
 export default function PokemonTypeNav({ selectedType, layout }: PokemonTypeNavProps) {
   const language = useLang();
   const translate = useDictionary();
-  // 영어 이름은 길어서 넓은 화면에서도 한 줄에 다 들어가지 않는다
-  const isSingleRow = layout === 'row' && language === 'ko';
 
   return (
     <nav
       aria-label={translate('typeFilter')}
-      className={`gap-1 ${LAYOUT_CLASS_NAMES[isSingleRow ? 'row' : 'grid']}`}
+      className={`-mx-1.5 grid grid-cols-3 gap-1 min-[560px]:grid-cols-6 ${COLUMN_CLASS_NAMES[language]} ${
+        layout === 'row' ? SINGLE_ROW_CLASS_NAMES[language] : ''
+      }`}
     >
       {POKEMON_TYPE_LIST.map((type) => (
         // 고른 속성을 다시 누르면 전체 목록으로 돌아간다
@@ -34,7 +33,7 @@ export default function PokemonTypeNav({ selectedType, layout }: PokemonTypeNavP
           key={type}
           href={type === selectedType ? `/${language}` : `/${language}/pokemon/type/${type}`}
           aria-current={type === selectedType ? 'page' : undefined}
-          className="group flex h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
+          className="group flex h-8 w-fit shrink-0 items-center gap-1 rounded-md px-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
         >
           <TypeIcon
             type={type}

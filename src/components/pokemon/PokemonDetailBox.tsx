@@ -114,7 +114,7 @@ export default function PokemonDetailBox({
               <dd className="text-base font-semibold">{pokemonInfo.weight / 10}kg</dd>
             </div>
           </dl>
-          <PokemonStats stats={pokemonInfo.stats} />
+          <PokemonStats stats={pokemonInfo.stats} mainType={pokemonInfo.types[0].type.name} />
           <PokemonAbilities abilities={pokemonInfo.abilities} />
           <PokemonDamageTaken types={pokemonInfo.types} />
           <PokemonEvolution

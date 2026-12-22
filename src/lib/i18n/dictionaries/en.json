@@ -6,7 +6,7 @@
   "searchFailedHint": "Please try again in a moment.",
   "pokemonNotFoundHint": "Please check the number in the address.",
   "pokemon": "Pokemon",
-  "typeFilter": "Filter by type",
+  "typeFilter": "Type filter",
   "backToList": "Back to list",
   "previous": "Previous",
   "next": "Next",
