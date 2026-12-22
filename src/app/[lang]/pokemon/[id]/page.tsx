@@ -7,7 +7,7 @@ import { SITE_URL } from '@/constants/site';
 import { fetchPokemonDetail } from '@/lib/api';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
-import { getLocalizedPokemonInfo } from '@/lib/utils';
+import { getErrorStatus, getLocalizedPokemonInfo } from '@/lib/utils';
 
 export const runtime = 'edge';
 
@@ -110,10 +110,14 @@ export default async function PokemonDetailPage({
         />
       </>
     );
-  } catch {
+  } catch (error) {
     const dictionary = await getDictionary(language);
+    const isNotFound = getErrorStatus(error) === 404;
     return (
-      <EmptyState title={dictionary.noResults} description={dictionary.pokemonNotFoundHint}>
+      <EmptyState
+        title={isNotFound ? dictionary.noResults : dictionary.searchFailed}
+        description={isNotFound ? dictionary.pokemonNotFoundHint : dictionary.searchFailedHint}
+      >
         <Link href={`/${language}`} className={getButtonClassName('outline')}>
           {dictionary.searchAll}
         </Link>

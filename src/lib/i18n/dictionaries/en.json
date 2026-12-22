@@ -25,6 +25,7 @@
   "poseShiny": "Shiny",
   "poseFemale": "Female",
   "damageTaken": "Damage taken",
+  "damageMultiplier": "×{value}",
   "evolutionTrade": "Trade",
   "evolutionLevel": "Lv. {value}",
   "evolutionTradeHolding": "Trade while holding",
@@ -37,11 +38,9 @@
   "evolutionGimmighoulCoins": "999 Gimmighoul Coins",
   "evolutionMeltanCandies": "400 candies in Pokemon GO",
   "evolutionHappiness": "High friendship",
-  "evolutionBeauty": "High beauty",
   "evolutionKnownMove": "Knows {value}",
   "evolutionKnownMoveType": "Knows a {value} move",
   "evolutionUseMove": "Use {value} 20 times",
-  "evolutionUseMoveOften": "Use {value} many times",
   "evolutionPartyWith": "{value} in party",
   "evolutionPartyWithType": "{value} type in party",
   "evolutionSteps": "Walk {value} steps together",
@@ -60,6 +59,7 @@
   "evolutionMultiplayer": "Play with a friend",
   "evolutionLocation": "Specific place",
   "evolutionOr": "or",
+  "evolvesFrom": "From {value}",
   "abilities": "Abilities",
   "hiddenAbility": "Hidden",
   "myPokemonEncyclopedia": "My Pokepedia",
@@ -117,5 +117,8 @@
   "typeGuideDamageDouble": "Double",
   "typeGuideDamageNormal": "Normal",
   "typeGuideDamageHalf": "Half",
-  "typeGuideDamageNone": "No damage"
+  "typeGuideDamageNone": "No damage",
+  "footerPurpose": "This page was created for personal portfolio purposes only, not for commercial use.",
+  "footerRights": "Pokémon images and names belong to Nintendo, Creatures Inc. and GAME FREAK inc. This is not an official site.",
+  "footerSource": "Data and images from"
 }

@@ -43,7 +43,7 @@ export default async function TypeGuidePage({ params }: TypeGuidePageProps) {
 
   return (
     <div className="pb-20 pt-6 md:pt-8">
-      <h1 className="text-xl font-bold leading-tight tracking-tight">{dictionary.typeGuide}</h1>
+      <h1 className="page-title">{dictionary.typeGuide}</h1>
       <p className="mt-1.5 break-keep text-muted-foreground">{dictionary.typeGuideDescription}</p>
       <ul className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         {POKEMON_TYPE_LIST.map((type) => (

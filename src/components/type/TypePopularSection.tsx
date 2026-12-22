@@ -79,7 +79,7 @@ export default function TypePopularSection({ type, eraId }: TypePopularSectionPr
         href={POPULAR_POKEMON_SOURCE.url}
         target="_blank"
         rel="noreferrer"
-        className="-mx-1.5 mt-3.5 block w-fit rounded-md px-1.5 py-0.5 text-[13px] text-muted-foreground hover:bg-accent"
+        className="hover-chip mt-3.5 text-[13px] text-muted-foreground"
       >
         {translate('typeGuidePopularSource')} Smogon, {sourceMonth}
       </a>

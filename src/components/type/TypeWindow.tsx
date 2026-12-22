@@ -1,4 +1,4 @@
-import PokemonSprite from '@/components/pokemon/PokemonSprite';
+import PokemonWindow from '@/components/pokemon/PokemonWindow';
 import { getTypeColorStyle } from '@/lib/utils';
 
 interface TypeWindowProps {
@@ -11,12 +11,7 @@ interface TypeWindowProps {
 export default function TypeWindow({ type, spriteUrl, className }: TypeWindowProps) {
   return (
     <div className={`holo-card-still ${className}`} style={getTypeColorStyle(type)}>
-      <div className="holo-card-window">
-        <div className="holo-card-foil" />
-        <div className="holo-card-accent holo-card-accent-wide" />
-        <div className="holo-card-shadow" />
-        <PokemonSprite src={spriteUrl} alt="" />
-      </div>
+      <PokemonWindow mainType={type} spriteUrl={spriteUrl} alt="" />
     </div>
   );
 }

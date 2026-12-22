@@ -25,6 +25,7 @@
   "poseShiny": "이로치",
   "poseFemale": "암컷",
   "damageTaken": "공격받을 때 피해",
+  "damageMultiplier": "{value}배",
   "evolutionTrade": "통신교환",
   "evolutionLevel": "Lv. {value}",
   "evolutionTradeHolding": "지니고 통신교환",
@@ -37,11 +38,9 @@
   "evolutionGimmighoulCoins": "모으령의코인 999개",
   "evolutionMeltanCandies": "포켓몬 GO에서 사탕 400개",
   "evolutionHappiness": "높은 친밀도",
-  "evolutionBeauty": "높은 아름다움",
   "evolutionKnownMove": "{value} 배우기",
   "evolutionKnownMoveType": "{value} 기술 배우기",
   "evolutionUseMove": "{value} 20번 사용",
-  "evolutionUseMoveOften": "{value} 여러 번 사용",
   "evolutionPartyWith": "파티에 {value}",
   "evolutionPartyWithType": "파티에 {value} 포켓몬",
   "evolutionSteps": "{value}걸음 함께 걷기",
@@ -60,6 +59,7 @@
   "evolutionMultiplayer": "친구와 함께 플레이",
   "evolutionLocation": "특정 장소",
   "evolutionOr": "또는",
+  "evolvesFrom": "{value}에서 진화",
   "abilities": "특성",
   "hiddenAbility": "숨겨진 특성",
   "myPokemonEncyclopedia": "나만의 포켓몬 도감",
@@ -117,5 +117,8 @@
   "typeGuideDamageDouble": "2배",
   "typeGuideDamageNormal": "보통",
   "typeGuideDamageHalf": "절반",
-  "typeGuideDamageNone": "피해 없음"
+  "typeGuideDamageNone": "피해 없음",
+  "footerPurpose": "본 페이지는 상업적 목적이 아닌 개인 포트폴리오용으로 제작되었습니다.",
+  "footerRights": "포켓몬 관련 이미지와 명칭의 권리는 Nintendo, Creatures Inc., GAME FREAK inc.에 있으며, 이 사이트는 공식 사이트가 아닙니다.",
+  "footerSource": "데이터·이미지 출처"
 }

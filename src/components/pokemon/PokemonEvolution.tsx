@@ -8,27 +8,41 @@ import Section from '@/components/ui/Section';
 import { useLang } from '@/hooks/useLang';
 import { useEvolutionChain, usePokemonSpecies } from '@/hooks/useQueries';
 import { getEvolutionMethods } from '@/lib/evolution';
-import type { EvolutionChainLink } from '@/lib/types';
+import type { EvolutionChainLink, PokemonBasic } from '@/lib/types';
 import { extractIdFromUrl, findLocalizedName, getSpriteUrl } from '@/lib/utils';
 
+interface EvolutionStageItem {
+  link: EvolutionChainLink;
+  // 앞 단계가 여러 마리일 때만 누구에게서 진화하는지 알려준다
+  evolvesFrom?: PokemonBasic;
+}
+
 // 진화 단계별로 묶는다. 이브이처럼 갈라지면 한 단계에 여러 마리가 들어간다
-const getEvolutionStages = (chain: EvolutionChainLink): EvolutionChainLink[][] => {
-  const stages: EvolutionChainLink[][] = [];
-  for (let stage = [chain]; stage.length > 0; stage = stage.flatMap((link) => link.evolves_to)) {
+const getEvolutionStages = (chain: EvolutionChainLink): EvolutionStageItem[][] => {
+  const stages: EvolutionStageItem[][] = [];
+  let stage: EvolutionStageItem[] = [{ link: chain }];
+  while (stage.length > 0) {
     stages.push(stage);
+    const isBranched = stage.length > 1;
+    stage = stage.flatMap(({ link }) =>
+      link.evolves_to
+        // 피오네와 마나피처럼 진화 조건이 없는 연결은 진화가 아니다
+        .filter((next) => next.evolution_details.length > 0)
+        .map((next) => ({ link: next, evolvesFrom: isBranched ? link.species : undefined })),
+    );
   }
   return stages;
 };
 
-interface EvolutionLinkProps {
-  link: EvolutionChainLink;
+interface EvolutionLinkProps extends EvolutionStageItem {
   isCurrent: boolean;
 }
 
-function EvolutionLink({ link, isCurrent }: EvolutionLinkProps) {
+function EvolutionLink({ link, evolvesFrom, isCurrent }: EvolutionLinkProps) {
   const language = useLang();
   const translate = useDictionary();
   const { data: speciesData } = usePokemonSpecies(link.species.name);
+  const { data: evolvesFromData } = usePokemonSpecies(evolvesFrom?.name);
   const pokemonId = extractIdFromUrl(link.species.url);
 
   return (
@@ -48,6 +62,14 @@ function EvolutionLink({ link, isCurrent }: EvolutionLinkProps) {
       <span className="break-keep font-semibold">
         {findLocalizedName(speciesData?.names, language) ?? link.species.name}
       </span>
+      {evolvesFrom && (
+        <span className="break-keep text-[13px] text-muted-foreground">
+          {translate('evolvesFrom').replace(
+            '{value}',
+            findLocalizedName(evolvesFromData?.names, language) ?? evolvesFrom.name,
+          )}
+        </span>
+      )}
       {getEvolutionMethods(link.evolution_details).map((method, index) => (
         <Fragment key={JSON.stringify(method)}>
           {index > 0 && (
@@ -77,17 +99,18 @@ export default function PokemonEvolution({ chainUrl, currentSpecies }: PokemonEv
         <ol className="flex gap-2">
           {stages.map((stage) => (
             <li
-              key={stage[0].species.name}
+              key={stage[0].link.species.name}
               className={
                 stage.length > 1
                   ? 'grid min-w-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2'
                   : `w-[98px] min-w-0 sm:w-[132px] ${isBranched ? 'self-start' : ''}`
               }
             >
-              {stage.map((link) => (
+              {stage.map(({ link, evolvesFrom }) => (
                 <EvolutionLink
                   key={link.species.name}
                   link={link}
+                  evolvesFrom={evolvesFrom}
                   isCurrent={link.species.name === currentSpecies}
                 />
               ))}

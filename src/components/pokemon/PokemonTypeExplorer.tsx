@@ -35,7 +35,7 @@ export default function PokemonTypeExplorer({ type }: PokemonTypeExplorerProps) 
   return (
     <div className="pb-20 xl:pt-5">
       <StickyTypeFilter selectedType={type}>
-        <h1 className="truncate text-xl font-bold leading-tight tracking-tight">
+        <h1 className="truncate page-title">
           {getTypeLabel(type, language)} {translate('pokemon')}
         </h1>
       </StickyTypeFilter>

@@ -18,7 +18,8 @@ function AbilityItem({ slot }: { slot: PokemonAbilitySlot }) {
   const language = useLang();
   const translate = useDictionary();
   const { data, isError } = useNamedResource<PokemonAbility>(slot.ability.url);
-  const name = findLocalizedName(data?.names, language) ?? (isError ? slot.ability.name : '');
+  const name =
+    findLocalizedName(data?.names, language) ?? (data || isError ? slot.ability.name : '');
 
   return (
     <div className="min-h-[46px]">

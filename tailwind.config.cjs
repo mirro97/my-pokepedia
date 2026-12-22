@@ -19,7 +19,6 @@ module.exports = {
         selected: "var(--selected)",
         border: "var(--border)",
         input: "var(--input)",
-        ring: "var(--ring)",
         // 어두운 테마에서는 악·고스트처럼 어두운 속성 색이 묻히지 않게 밝기만 올린다
         type: "oklch(max(var(--type-lightness, 0.6), var(--type-min-lightness)) var(--type-chroma, 0) var(--type-hue, 0))",
       },

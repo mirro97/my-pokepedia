@@ -46,14 +46,13 @@ const getEvolutionLabels = (detail: EvolutionDetail): EvolutionLabel[] => {
     TRIGGER_KEYS[trigger] !== undefined && { key: TRIGGER_KEYS[trigger] },
     detail.trade_species && { key: 'evolutionTradeFor', resource: detail.trade_species },
     detail.min_happiness !== null && { key: 'evolutionHappiness' },
-    detail.min_beauty !== null && { key: 'evolutionBeauty' },
     detail.known_move && { key: 'evolutionKnownMove', resource: detail.known_move },
     detail.known_move_type && {
       key: 'evolutionKnownMoveType',
       typeName: detail.known_move_type.name,
     },
     detail.used_move && {
-      key: detail.min_move_count === 20 ? 'evolutionUseMove' : 'evolutionUseMoveOften',
+      key: 'evolutionUseMove',
       resource: detail.used_move,
     },
     detail.party_species && { key: 'evolutionPartyWith', resource: detail.party_species },

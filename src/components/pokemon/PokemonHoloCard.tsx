@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import PokemonSprite from '@/components/pokemon/PokemonSprite';
+import PokemonWindow from '@/components/pokemon/PokemonWindow';
 import TypeTag from '@/components/type/TypeTag';
 import { useHoloTilt } from '@/hooks/useHoloTilt';
 import { useLang } from '@/hooks/useLang';
@@ -9,7 +9,7 @@ import type { PokemonType } from '@/lib/types';
 import { formatPokemonNumber, getTypeColorStyle } from '@/lib/utils';
 
 // 갈무리9는 도트 폰트라 10px의 1.5배, 2배처럼 정해진 크기에서 또렷하다
-const CARD_SIZES = {
+export const CARD_SIZES = {
   list: {
     face: 'rounded-xl p-2 lg:p-3',
     name: 'text-[15px]',
@@ -64,21 +64,18 @@ export default function PokemonHoloCard({
             {formatPokemonNumber(number)}
           </span>
         </div>
-        <div className="holo-card-window">
-          <div className="holo-card-foil" />
-          <div
-            className={`holo-card-accent ${subType ? '' : 'holo-card-accent-wide'}`}
-            style={getTypeColorStyle((subType ?? mainType).type.name)}
-          />
-          <div className="holo-card-shadow" />
-          {spriteUrl && <PokemonSprite src={spriteUrl} alt={name} />}
-        </div>
+        <PokemonWindow
+          mainType={mainType.type.name}
+          subType={subType?.type.name}
+          spriteUrl={spriteUrl}
+          alt={name}
+        />
         <div className="flex flex-wrap gap-x-2.5 px-0.5 pt-2 sm:pt-2.5">
           {types.map(({ type }) => (
             <Link
               key={type.name}
               href={`/${language}/pokemon/type/${type.name}`}
-              className="relative z-[4] -mx-1 -my-0.5 inline-flex rounded-md px-1 py-0.5 hover:bg-accent"
+              className="hover-chip relative z-[4]"
             >
               <TypeTag type={type.name} language={language} />
             </Link>

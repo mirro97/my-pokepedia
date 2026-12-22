@@ -15,7 +15,11 @@ const getSpriteScale = (fullScale: number): number => {
 };
 
 const fitSprite = (image: HTMLImageElement, frame: HTMLElement) => {
-  if (!image.naturalWidth) return;
+  if (!image.naturalWidth) {
+    // 이미지를 불러오지 못하면 대체 텍스트라도 보인다
+    if (image.complete) image.style.opacity = '1';
+    return;
+  }
   const scale = getSpriteScale(
     Math.min(
       (frame.clientWidth * 0.86) / image.naturalWidth,
@@ -43,9 +47,11 @@ export default function PokemonSprite({ src, alt }: PokemonSpriteProps) {
     const observer = new ResizeObserver(fit);
     observer.observe(frame);
     image.addEventListener('load', fit);
+    image.addEventListener('error', fit);
     return () => {
       observer.disconnect();
       image.removeEventListener('load', fit);
+      image.removeEventListener('error', fit);
     };
   }, []);
 

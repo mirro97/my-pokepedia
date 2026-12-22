@@ -24,9 +24,7 @@ export default function PokemonDamageTaken({ types }: PokemonDamageTakenProps) {
             <dt className="font-semibold">
               {multiplier === 0
                 ? translate('typeGuideDamageNone')
-                : language === 'ko'
-                  ? `${multiplier}배`
-                  : `×${multiplier}`}
+                : translate('damageMultiplier').replace('{value}', String(multiplier))}
             </dt>
             <dd className="flex flex-wrap gap-x-3 gap-y-1.5">
               {attackers.map((type) => (

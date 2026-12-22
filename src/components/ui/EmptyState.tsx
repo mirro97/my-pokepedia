@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 interface EmptyStateProps {
   title: string;
   description: string;
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 export default function EmptyState({ title, description, children }: EmptyStateProps) {

@@ -19,7 +19,7 @@ interface StickyTypeFilterProps {
 }
 
 // children은 늘 위에 붙어 있고, 속성 필터는 화면 위로 지나가면 버튼으로 접힌다
-// 필터가 한 줄에 들어가지 않는 화면에서는 처음부터 버튼으로 접어 둔다
+// 한국어 필터가 한 줄에 들어가지 않는 폭(1280px 미만)에서는 처음부터 버튼으로 접어 둔다
 export default function StickyTypeFilter({ selectedType, children }: StickyTypeFilterProps) {
   const translate = useDictionary();
   const triggerRef = useRef<HTMLButtonElement>(null);

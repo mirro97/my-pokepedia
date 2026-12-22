@@ -7,17 +7,23 @@ import { isNumericOnly } from '@/lib/utils';
 
 const MAX_SEARCH_RESULTS = 20;
 
+// 카드에 적힌 0025처럼 앞에 0을 붙여 찾아도 25번으로 찾는다
+const normalizeQuery = (input: string): string => {
+  const query = input.trim().toLowerCase();
+  return isNumericOnly(query) ? String(Number(query)) : query;
+};
+
 export const usePokemonSearch = () => {
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
   const debouncedSearchInput = useDebouncedValue(searchInput, 500);
   useEffect(() => {
-    setSearchQuery(debouncedSearchInput.trim().toLowerCase());
+    setSearchQuery(normalizeQuery(debouncedSearchInput));
   }, [debouncedSearchInput]);
 
   const handleImmediateSearch = () => {
-    setSearchQuery(searchInput.trim().toLowerCase());
+    setSearchQuery(normalizeQuery(searchInput));
   };
 
   const resetSearch = () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useDictionary } from '@/components/providers/DictionaryProvider';
+import { THEME_STORAGE_KEY } from '@/constants/site';
 
 const ICON_CLASS_NAME =
   'size-5 fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]';
@@ -9,7 +10,7 @@ const handleToggle = () => {
   const { dataset } = document.documentElement;
   dataset.theme = dataset.theme === 'dark' ? 'light' : 'dark';
   try {
-    localStorage.setItem('theme', dataset.theme);
+    localStorage.setItem(THEME_STORAGE_KEY, dataset.theme);
   } catch {
     // 저장소를 막아 둔 브라우저에서는 이번 방문에만 적용한다
   }
