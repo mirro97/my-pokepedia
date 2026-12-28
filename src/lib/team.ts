@@ -6,6 +6,7 @@ import {
 } from '@/constants/abilityDamage';
 import { POKEMON_TYPE_LIST, type PokemonTypeName } from '@/constants/pokemon';
 import type { Locale } from '@/lib/i18n/config';
+import type { SavedMember } from '@/lib/teamStorage';
 import { getCombinedMultiplier } from '@/lib/typeChart';
 import type { LocalizedText, PokedexPokemon } from '@/lib/types';
 import { getFormDisplayName, isNumericOnly } from '@/lib/utils';
@@ -15,8 +16,7 @@ export const MAX_TEAM_SIZE = 6;
 const UNAVAILABLE_POKEMON_IDS = ['eternatus-eternamax', 'minior-red'];
 
 export interface TeamMember {
-  // 같은 포켓몬을 두 번 골라도 구분되는 값
-  key: number;
+  key: string;
   pokemon: PokedexPokemon;
   abilityId: string;
 }
@@ -38,6 +38,20 @@ export const getPokedexName = (
   const baseName = getLocalizedText(name, language);
   return isBase ? baseName : getFormDisplayName(baseName, form, language);
 };
+
+// 데이터가 바뀌어 없어진 포켓몬은 빼고, 없어진 특성은 첫 특성으로 바꾼다
+export const getTeamMembers = (
+  savedMembers: SavedMember[],
+  pokemonList: PokedexPokemon[],
+): TeamMember[] =>
+  savedMembers
+    .flatMap(({ key, pokemonId, abilityId }) => {
+      const pokemon = pokemonList.find(({ id }) => id === pokemonId);
+      if (!pokemon) return [];
+      const hasAbility = pokemon.abilities.some(({ id }) => id === abilityId);
+      return { key, pokemon, abilityId: hasAbility ? abilityId : pokemon.abilities[0].id };
+    })
+    .slice(0, MAX_TEAM_SIZE);
 
 // 메가진화처럼 배틀 중에만 바뀌는 모습은 팀에 넣을 수 없다
 export const isTeamPokemon = ({ id, isBattleOnly }: PokedexPokemon): boolean =>
@@ -71,6 +85,8 @@ export const searchTeamPokemon = (
   language: Locale,
 ): PokedexPokemon[] => {
   const query = normalizeSearchText(input);
+  // 기호만 입력하면 찾을 글자가 남지 않는다
+  if (!query && input.trim()) return [];
   if (isNumericOnly(query))
     return pokemonList.filter(({ speciesId }) => speciesId === Number(query));
 
@@ -89,7 +105,7 @@ export const searchTeamPokemon = (
     .map(({ pokemon }) => pokemon);
 };
 
-export const getDamageMultiplier = (
+const getDamageMultiplier = (
   attacker: PokemonTypeName,
   types: PokemonTypeName[],
   abilityId: string,

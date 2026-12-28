@@ -147,5 +147,15 @@
   "teamLegendResist": "적게 받거나 안 받음",
   "teamLegendNormal": "그대로 받음",
   "teamAbilityEffect": "이 특성으로 달라지는 피해",
-  "teamLegendBeforeAbility": "특성 적용 전"
+  "teamLegendBeforeAbility": "특성 적용 전",
+  "teamNumber": "팀 {value}",
+  "teamSave": "팀 저장",
+  "teamClear": "초기화",
+  "teamDelete": "팀 제거",
+  "teamUndo": "되돌리기",
+  "teamCleared": "팀을 비웠어요.",
+  "teamDeleted": "팀을 제거했어요.",
+  "teamDraftDescription": "팀을 저장하면 다음 팀을 만들 수 있어요. 최대 5팀까지 이 브라우저에 저장돼요.",
+  "teamSavedDescription": "저장한 팀이에요. 바꾼 내용도 바로 저장돼요.",
+  "teamSaveFailed": "브라우저에 저장하지 못했어요. 새로고침하면 바꾼 내용이 사라져요."
 }
