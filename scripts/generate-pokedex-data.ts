@@ -2,6 +2,7 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import type { LocalizedText } from '../src/lib/types';
 import { getFormDisplayName } from '../src/lib/utils';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +36,6 @@ const POPULAR_MIN_USAGE = 1;
 type Row = Record<string, string>;
 type Chart = Record<string, Record<string, number>>;
 type AbilityEntry = { id: string | undefined; isHidden: boolean };
-type LocalizedText = { ko: string | null; en: string | null };
 type PokemonEntry = {
   id: string;
   pokemonId: number;

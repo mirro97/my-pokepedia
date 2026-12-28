@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { POKEMON_TYPE_COLORS } from '@/constants/pokemon';
 import { ApiError } from '@/lib/api';
-import { isPokemonTypeName } from '@/lib/typeChart';
+import { getTypeLabel, isPokemonTypeName } from '@/lib/typeChart';
 import type { PokemonDetailType, PokemonForm, PokemonName, PokemonSpecies } from '@/lib/types';
 
 // PokeAPI URL에서 포켓몬 ID 추출
@@ -44,11 +44,25 @@ const MISSING_KO_FORM_NAMES: Record<string, string> = {
   'Gigantamax Form': '거다이맥스의 모습',
   'Origin Forme': '오리진폼',
   'Therian Forme': '영물폼',
+  Female: '암컷의 모습',
+  'Partner Pikachu': '파트너 피카츄',
+  'Partner Eevee': '파트너 이브이',
+  'Paldean Form (Combat Breed)': '팔데아의 모습, 컴뱃종',
+  'Paldean Form (Blaze Breed)': '팔데아의 모습, 블레이즈종',
+  'Paldean Form (Aqua Breed)': '팔데아의 모습, 워터종',
+  'White-Striped Form': '백색근의 모습',
+  'Battle Bond Greninja': '유대변화',
+  'Own Tempo Rockruff': '마이페이스',
+  'Yellow Plumage': '옐로 페더',
+  'Roaming Form': '도보폼',
 };
 
 const getMissingKoFormName = (name: string, enFormName: string): string => {
   const mega = enFormName.match(/^Mega .+?( [XYZ])?$/);
   if (mega) return `메가${name}${mega[1]?.trim() ?? ''}`;
+  // 아르세우스의 Fire Type 같은 모습
+  const type = enFormName.match(/^(\w+) Type$/)?.[1].toLowerCase();
+  if (type) return `${getTypeLabel(type, 'ko')} 타입`;
   return MISSING_KO_FORM_NAMES[enFormName] ?? enFormName;
 };
 

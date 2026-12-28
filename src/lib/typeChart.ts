@@ -50,6 +50,13 @@ export const getTypeMatchups = (
   return { double: findBy(2), half: findBy(0.5), none: findBy(0) };
 };
 
+// 최신 시리즈에서 이 속성들을 가진 포켓몬이 받는 피해 배율
+export const getCombinedMultiplier = (
+  attacker: PokemonTypeName,
+  types: PokemonTypeName[],
+): number =>
+  types.reduce((total, type) => total * getTypeMultiplier(LATEST_TYPE_ERA_ID, attacker, type), 1);
+
 // 최신 시리즈에서 이 속성들을 가진 포켓몬이 받는 피해. 1배는 빼고 큰 배율부터
 export const getDamageTaken = (
   types: PokemonTypeName[],
@@ -58,11 +65,7 @@ export const getDamageTaken = (
     .map((multiplier) => ({
       multiplier,
       types: POKEMON_TYPE_LIST.filter(
-        (attacker) =>
-          types.reduce(
-            (total, type) => total * getTypeMultiplier(LATEST_TYPE_ERA_ID, attacker, type),
-            1,
-          ) === multiplier,
+        (attacker) => getCombinedMultiplier(attacker, types) === multiplier,
       ),
     }))
     .filter((group) => group.types.length > 0);
