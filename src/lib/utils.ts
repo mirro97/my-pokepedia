@@ -64,6 +64,20 @@ export const getFormDisplayName = (
   return formName.includes(name) ? formName : `${name} (${formName})`;
 };
 
+// 기본이 아닌 모습이면 종 이름에 모습 이름을 더한다
+export const getPokemonDisplayName = (
+  speciesName: string,
+  language: string,
+  form?: PokemonForm,
+): string =>
+  form
+    ? getFormDisplayName(
+        speciesName,
+        { ko: findFormName(form, 'ko'), en: findFormName(form, 'en') },
+        language,
+      )
+    : speciesName;
+
 // 포켓몬/종 데이터에서 현재 언어에 맞는 이름, 설명, 이미지를 추출
 export const getLocalizedPokemonInfo = (
   pokemon: PokemonDetailType,
@@ -72,16 +86,7 @@ export const getLocalizedPokemonInfo = (
   form?: PokemonForm,
 ) => {
   const speciesName = findLocalizedName(species.names, language) || pokemon.name;
-  const name = form
-    ? getFormDisplayName(
-        speciesName,
-        {
-          ko: findFormName(form, 'ko'),
-          en: findFormName(form, 'en'),
-        },
-        language,
-      )
-    : speciesName;
+  const name = getPokemonDisplayName(speciesName, language, form);
   const description =
     species.flavor_text_entries
       ?.find((f) => f.language.name === language)

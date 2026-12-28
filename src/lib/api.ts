@@ -32,7 +32,7 @@ export async function fetchPokemon(nameOrId: string): Promise<PokemonDetailType>
 }
 
 // 포켓몬 종 정보 조회: 다국어 이름, 도감 설명, 진화 체인 URL, 분류 등 (GET /pokemon-species/{id})
-export async function fetchPokemonSpecies(id: string): Promise<PokemonSpecies> {
+async function fetchPokemonSpecies(id: string): Promise<PokemonSpecies> {
   return fetchByUrl<PokemonSpecies>(`${POKEAPI_BASE}/pokemon-species/${id}`);
 }
 
