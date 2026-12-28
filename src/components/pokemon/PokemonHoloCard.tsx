@@ -30,6 +30,8 @@ interface PokemonHoloCardProps {
   spriteUrl?: string;
   // 있으면 카드 전체가 링크가 된다
   href?: string;
+  // 폰을 기울이면 카드도 따라 기운다
+  followsDevice?: boolean;
 }
 
 export default function PokemonHoloCard({
@@ -39,9 +41,10 @@ export default function PokemonHoloCard({
   types,
   spriteUrl,
   href,
+  followsDevice,
 }: PokemonHoloCardProps) {
   const language = useLang();
-  const holoTilt = useHoloTilt();
+  const holoTilt = useHoloTilt(followsDevice);
   const classNames = CARD_SIZES[size];
   const [mainType, subType] = types;
   const nameClassName = `line-clamp-2 break-keep font-galmuri leading-tight ${classNames.name}`;
