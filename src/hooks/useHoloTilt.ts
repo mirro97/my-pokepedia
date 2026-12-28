@@ -72,6 +72,7 @@ export const useHoloTilt = (followsDevice = false) => {
     if (!followsDevice) return;
     // 처음 들고 있던 자세를 기준으로 얼마나 기울였는지 잰다
     let base: Direction | undefined;
+    let active = 0;
 
     const handleOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
       // 센서가 없는 기기는 빈 값을 보낸다
@@ -89,8 +90,10 @@ export const useHoloTilt = (followsDevice = false) => {
         y: base.y + (up.y - base.y) * speed,
         z: base.z + (up.z - base.z) * speed,
       };
+      // 정면을 지날 때마다 그림자가 깜빡이지 않게 천천히 끄고, 작은 손떨림은 무시한다
+      active = Math.max(clamp(distance * 1.7 - 0.2), active * 0.99);
       if (isPointerOnRef.current) return;
-      moveTo({ x: clamp(0.5 + x / 2), y: clamp(0.5 + y / 2), active: clamp(distance * 1.5) });
+      moveTo({ x: clamp(0.5 + x / 2), y: clamp(0.5 + y / 2), active });
     };
 
     window.addEventListener('deviceorientation', handleOrientation);

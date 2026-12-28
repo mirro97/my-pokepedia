@@ -227,12 +227,10 @@
 
   .holo-card-shadow {
     position: absolute;
-    bottom: 15%;
-    width: 46%;
-    height: 9%;
-    border-radius: 50%;
-    background: rgb(0 0 0 / 0.13);
-    filter: blur(5px);
+    bottom: 12.5%;
+    width: 53%;
+    height: 14%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.13) 40%, transparent);
   }
 
   .holo-card-glare {
