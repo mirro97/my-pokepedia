@@ -2,7 +2,6 @@
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { POKEMON_NAMES_KO } from '@/constants/pokemonNames';
 import { useLang } from '@/hooks/useLang';
 import {
   fetchAllPokemonNames,
@@ -10,30 +9,21 @@ import {
   fetchPokemon,
   fetchPokemonByType,
   fetchPokemonList,
-  fetchPokemonSpecies,
   getFormUrl,
 } from '@/lib/api';
+import { getSpeciesName } from '@/lib/speciesName';
 import type {
   EvolutionChain,
   NamedResource,
   PokemonAll,
   PokemonDetailType,
   PokemonForm,
-  PokemonSpecies,
 } from '@/lib/types';
-import { extractIdFromUrl } from '@/lib/utils';
 
 export const usePokemon = (nameOrId?: string) =>
   useQuery<PokemonDetailType>({
     queryKey: ['pokemon', nameOrId],
     queryFn: () => fetchPokemon(nameOrId as string),
-    enabled: !!nameOrId,
-  });
-
-export const usePokemonSpecies = (nameOrId?: string) =>
-  useQuery<PokemonSpecies>({
-    queryKey: ['pokemon-species', nameOrId],
-    queryFn: () => fetchPokemonSpecies(nameOrId as string),
     enabled: !!nameOrId,
   });
 
@@ -91,11 +81,10 @@ export const usePokemonSearchIndex = () => {
   const searchIndex = useMemo(() => {
     if (!data?.results) return [];
 
-    return data.results.map((pokemon) => {
-      const id = Number(extractIdFromUrl(pokemon.url));
-      const name = language === 'ko' ? (POKEMON_NAMES_KO[id] ?? pokemon.name) : pokemon.name;
-      return { apiName: pokemon.name, name: name.toLowerCase() };
-    });
+    return data.results.map((pokemon) => ({
+      apiName: pokemon.name,
+      name: getSpeciesName(pokemon, language).toLowerCase(),
+    }));
   }, [data, language]);
 
   return { searchIndex, isLoadingError, refetch };

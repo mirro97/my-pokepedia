@@ -6,10 +6,11 @@ import EvolutionMethodInfo from '@/components/pokemon/EvolutionMethodInfo';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import Section from '@/components/ui/Section';
 import { useLang } from '@/hooks/useLang';
-import { useEvolutionChain, usePokemonSpecies } from '@/hooks/useQueries';
+import { useEvolutionChain } from '@/hooks/useQueries';
 import { getEvolutionMethods } from '@/lib/evolution';
+import { getSpeciesName } from '@/lib/speciesName';
 import type { EvolutionChainLink, PokemonBasic } from '@/lib/types';
-import { extractIdFromUrl, findLocalizedName, getSpriteUrl } from '@/lib/utils';
+import { extractIdFromUrl, getSpriteUrl } from '@/lib/utils';
 
 interface EvolutionStageItem {
   link: EvolutionChainLink;
@@ -41,8 +42,6 @@ interface EvolutionLinkProps extends EvolutionStageItem {
 function EvolutionLink({ link, evolvesFrom, isCurrent }: EvolutionLinkProps) {
   const language = useLang();
   const translate = useDictionary();
-  const { data: speciesData } = usePokemonSpecies(link.species.name);
-  const { data: evolvesFromData } = usePokemonSpecies(evolvesFrom?.name);
   const pokemonId = extractIdFromUrl(link.species.url);
 
   return (
@@ -59,15 +58,10 @@ function EvolutionLink({ link, evolvesFrom, isCurrent }: EvolutionLinkProps) {
         loading="lazy"
         className="pixelated"
       />
-      <span className="break-keep font-semibold">
-        {findLocalizedName(speciesData?.names, language) ?? link.species.name}
-      </span>
+      <span className="break-keep font-semibold">{getSpeciesName(link.species, language)}</span>
       {evolvesFrom && (
         <span className="break-keep text-[13px] text-muted-foreground">
-          {translate('evolvesFrom').replace(
-            '{value}',
-            findLocalizedName(evolvesFromData?.names, language) ?? evolvesFrom.name,
-          )}
+          {translate('evolvesFrom').replace('{value}', getSpeciesName(evolvesFrom, language))}
         </span>
       )}
       {getEvolutionMethods(link.evolution_details).map((method, index) => (

@@ -61,7 +61,7 @@ http://localhost:3000 을 열면 브라우저 언어에 따라 `/ko` 또는 `/en
 | `npm run preview` | Cloudflare Pages용으로 빌드해 로컬에서 실행 |
 | `npm run check` | Biome 포맷·린트 검사 후 자동 수정 |
 | `npm run check:ci` | 파일을 고치지 않고 검사만 실행 |
-| `npm run generate-names` | 한국어 포켓몬 이름 목록 생성 |
+| `npm run generate-names` | 한국어·영어 포켓몬 이름 목록 생성 |
 | `npm run generate-data` | 속성 상성, 성격, 대전 사용률 등 데이터 생성 |
 | `npm run check-data` | 생성한 데이터가 올바른지 검사 |
 
