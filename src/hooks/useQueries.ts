@@ -6,6 +6,7 @@ import { useLang } from '@/hooks/useLang';
 import {
   fetchAllPokemonNames,
   fetchByUrl,
+  fetchPokedexData,
   fetchPokemon,
   fetchPokemonByType,
   fetchPokemonList,
@@ -65,6 +66,13 @@ export const useNamedResource = <T extends NamedResource>(url?: string) =>
     queryKey: ['named-resource', url],
     queryFn: () => fetchByUrl<T>(url as string),
     enabled: !!url,
+  });
+
+export const usePokedexData = () =>
+  useQuery({
+    queryKey: ['pokedex-data'],
+    queryFn: fetchPokedexData,
+    staleTime: Infinity,
   });
 
 const useAllPokemonNames = () =>

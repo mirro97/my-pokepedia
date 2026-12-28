@@ -11,30 +11,8 @@ import {
   TYPE_INTRODUCED_GENERATION,
 } from '../src/constants/typeChart';
 import { getTypeMultiplier, isTypeInEra } from '../src/lib/typeChart';
+import type { PokedexAbility, PokedexPokemon } from '../src/lib/types';
 import { extractIdFromUrl } from '../src/lib/utils';
-
-interface LocalizedText {
-  ko: string | null;
-  en: string | null;
-}
-
-interface PokemonEntry {
-  id: string;
-  pokemonId: number;
-  speciesId: number;
-  name: LocalizedText;
-  isBase: boolean;
-  form: LocalizedText;
-  types: PokemonTypeName[];
-  stats: number[];
-  abilities: { id: string; isHidden: boolean }[];
-}
-
-interface AbilityEntry {
-  id: string;
-  name: LocalizedText;
-  description: LocalizedText;
-}
 
 type Relations = Record<string, { name: PokemonTypeName }[]>;
 
@@ -49,8 +27,8 @@ const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const readJson = <T>(name: string): T =>
   JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), 'utf-8'));
 
-const pokemon = readJson<PokemonEntry[]>('pokemon.json');
-const abilities = readJson<AbilityEntry[]>('abilities.json');
+const pokemon = readJson<PokedexPokemon[]>('pokemon.json');
+const abilities = readJson<PokedexAbility[]>('abilities.json');
 
 const errors: string[] = [];
 const assert = (isValid: boolean, message: string) => {

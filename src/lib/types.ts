@@ -1,3 +1,5 @@
+import type { PokemonTypeName } from '@/constants/pokemon';
+
 export interface PokemonBasic {
   name: string;
   url: string;
@@ -163,4 +165,30 @@ export interface PokemonItem extends NamedResource {
 
 export interface PokemonAbility extends NamedResource {
   flavor_text_entries: PokemonFlavorTextEntry[];
+}
+
+export interface LocalizedText {
+  ko: string | null;
+  en: string | null;
+}
+
+// public/data/pokemon.json 한 줄
+export interface PokedexPokemon {
+  id: string;
+  pokemonId: number;
+  speciesId: number;
+  name: LocalizedText;
+  isBase: boolean;
+  isBattleOnly: boolean;
+  form: LocalizedText;
+  types: PokemonTypeName[];
+  stats: number[];
+  abilities: { id: string; isHidden: boolean }[];
+}
+
+// public/data/abilities.json 한 줄
+export interface PokedexAbility {
+  id: string;
+  name: LocalizedText;
+  description: LocalizedText;
 }

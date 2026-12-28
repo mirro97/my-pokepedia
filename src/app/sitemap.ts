@@ -55,8 +55,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 속성 도감
-  for (const path of ['types', ...POKEMON_TYPE_LIST.map((type) => `types/${type}`)]) {
+  // 팀 만들기와 속성 도감
+  for (const path of ['team', 'types', ...POKEMON_TYPE_LIST.map((type) => `types/${type}`)]) {
     for (const lang of locales) {
       entries.push({
         url: `${SITE_URL}/${lang}/${path}`,

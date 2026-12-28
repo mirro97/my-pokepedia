@@ -2,6 +2,7 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import type { LocalizedText } from '../src/lib/types';
 import { getFormDisplayName } from '../src/lib/utils';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +36,6 @@ const POPULAR_MIN_USAGE = 1;
 type Row = Record<string, string>;
 type Chart = Record<string, Record<string, number>>;
 type AbilityEntry = { id: string | undefined; isHidden: boolean };
-type LocalizedText = { ko: string | null; en: string | null };
 type PokemonEntry = {
   id: string;
   pokemonId: number;
@@ -128,6 +128,12 @@ function buildChart(generation: number, types: Row[], efficacy: Row[], past: Row
   }
   return chart;
 }
+
+// PokeAPI에 다른 특성의 설명이 잘못 들어 있는 경우. 바로 전 시리즈의 설명을 쓴다
+const ABILITY_DESCRIPTION_FIXES: Record<string, string> = {
+  'queenly-majesty':
+    'The Pokémon’s majesty pressures opponents and makes them unable to use priority moves against the Pokémon or its allies.',
+};
 
 function latestFlavorTexts(rows: Row[], language: string, order: Map<string, number>) {
   const latest = new Map<string, Row>();
@@ -320,7 +326,10 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
         ko: abilityKo.get(ability.id)?.name || null,
         en: abilityEn.get(ability.id)?.name || null,
       },
-      description: { ko: textKo.get(ability.id) || null, en: textEn.get(ability.id) || null },
+      description: {
+        ko: textKo.get(ability.id) || null,
+        en: ABILITY_DESCRIPTION_FIXES[ability.identifier] ?? (textEn.get(ability.id) || null),
+      },
     }));
   writePublicJson('abilities.json', abilityList);
 

@@ -1,4 +1,6 @@
 import type {
+  PokedexAbility,
+  PokedexPokemon,
   PokemonAll,
   PokemonDetailType,
   PokemonForm,
@@ -65,4 +67,13 @@ export async function fetchPokemonList(offset: number): Promise<PokemonAll> {
 // 전체 포켓몬 이름 목록 일괄 조회, 검색 인덱스 구축용 (GET /pokemon?limit=100000&offset=0)
 export async function fetchAllPokemonNames(): Promise<PokemonAll> {
   return fetchByUrl<PokemonAll>(`${POKEAPI_BASE}/pokemon?limit=100000&offset=0`);
+}
+
+// 미리 모아 둔 포켓몬과 특성 데이터 조회. 브라우저에서만 부른다
+export async function fetchPokedexData() {
+  const [pokemon, abilities] = await Promise.all([
+    fetchByUrl<PokedexPokemon[]>('/data/pokemon.json'),
+    fetchByUrl<PokedexAbility[]>('/data/abilities.json'),
+  ]);
+  return { pokemon, abilities };
 }

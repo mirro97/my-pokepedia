@@ -1,5 +1,6 @@
 'use client';
 
+import HiddenAbilityLabel from '@/components/pokemon/HiddenAbilityLabel';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import Section from '@/components/ui/Section';
 import { useLang } from '@/hooks/useLang';
@@ -16,7 +17,6 @@ const getAbilityDescription = (ability: PokemonAbility | undefined, language: st
 
 function AbilityItem({ slot }: { slot: PokemonAbilitySlot }) {
   const language = useLang();
-  const translate = useDictionary();
   const { data, isError } = useNamedResource<PokemonAbility>(slot.ability.url);
   const name =
     findLocalizedName(data?.names, language) ?? (data || isError ? slot.ability.name : '');
@@ -25,11 +25,7 @@ function AbilityItem({ slot }: { slot: PokemonAbilitySlot }) {
     <div className="min-h-[46px]">
       <dt className="flex items-center gap-2 font-semibold">
         {name}
-        {slot.is_hidden && (
-          <span className="rounded bg-accent px-1.5 text-xs font-medium leading-5 text-muted-foreground">
-            {translate('hiddenAbility')}
-          </span>
-        )}
+        {slot.is_hidden && <HiddenAbilityLabel />}
       </dt>
       <dd className="mt-0.5 break-keep text-muted-foreground">
         {getAbilityDescription(data, language)}
