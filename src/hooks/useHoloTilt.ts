@@ -6,6 +6,9 @@ const EASING = 0.14;
 const REST = { x: 0.5, y: 0.5, active: 0 };
 // 폰을 15도쯤 기울이면 카드가 끝까지 기운다
 const DEVICE_RANGE = 0.25;
+const DEVICE_INTERVAL = 1000 / 60;
+// 이보다 작은 변화는 화면에 보이지 않는다
+const MIN_CHANGE = 0.002;
 
 interface Direction {
   x: number;
@@ -40,7 +43,7 @@ export const useHoloTilt = (followsDevice = false) => {
     if (!card) return;
     const target = targetRef.current;
     const move = (from: number, to: number) =>
-      Math.abs(to - from) < 0.002 ? to : from + (to - from) * EASING;
+      Math.abs(to - from) < MIN_CHANGE ? to : from + (to - from) * EASING;
     const next = {
       x: move(currentRef.current.x, target.x),
       y: move(currentRef.current.y, target.y),
@@ -70,15 +73,15 @@ export const useHoloTilt = (followsDevice = false) => {
 
   useEffect(() => {
     if (!followsDevice) return;
+    let up: Direction | undefined;
     // 처음 들고 있던 자세를 기준으로 얼마나 기울였는지 잰다
     let base: Direction | undefined;
+    let screenAngle = 0;
     let active = 0;
+    let timer: number | undefined;
 
-    const handleOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
-      // 센서가 없는 기기는 빈 값을 보낸다
-      if (beta === null || gamma === null) return;
-      const up = getUpDirection(beta, gamma, window.screen.orientation?.angle ?? 0);
-      base ??= up;
+    const update = () => {
+      if (!up || !base) return;
       const x = (up.x - base.x) / DEVICE_RANGE;
       const y = (base.y * up.z - base.z * up.y) / DEVICE_RANGE;
       const distance = Math.hypot(x, y);
@@ -90,14 +93,36 @@ export const useHoloTilt = (followsDevice = false) => {
         y: base.y + (up.y - base.y) * speed,
         z: base.z + (up.z - base.z) * speed,
       };
-      // 정면을 지날 때마다 그림자가 깜빡이지 않게 천천히 끄고, 작은 손떨림은 무시한다
+      // 정면을 지날 때마다 그림자가 깜빡이지 않게 천천히 끄고, 작은 손떨림에는 켜지 않는다
       active = Math.max(clamp(distance * 1.7 - 0.2), active * 0.99);
       if (isPointerOnRef.current) return;
-      moveTo({ x: clamp(0.5 + x / 2), y: clamp(0.5 + y / 2), active });
+
+      const next = { x: clamp(0.5 + x / 2), y: clamp(0.5 + y / 2), active };
+      const target = targetRef.current;
+      const isSame =
+        Math.abs(next.x - target.x) < MIN_CHANGE &&
+        Math.abs(next.y - target.y) < MIN_CHANGE &&
+        Math.abs(next.active - target.active) < MIN_CHANGE;
+      if (!isSame) moveTo(next);
+    };
+
+    const handleOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
+      // 센서가 없는 기기는 빈 값을 보낸다
+      if (beta === null || gamma === null) return;
+      const nextAngle = window.screen.orientation?.angle ?? 0;
+      up = getUpDirection(beta, gamma, nextAngle);
+      // 화면을 돌리면 좌우와 위아래가 바뀌므로 기준을 다시 잡는다
+      if (!base || nextAngle !== screenAngle) base = up;
+      screenAngle = nextAngle;
+      // 폰이 멈추면 센서 신호가 끊기는 브라우저가 있어 신호와 따로 갱신한다
+      timer ??= window.setInterval(update, DEVICE_INTERVAL);
     };
 
     window.addEventListener('deviceorientation', handleOrientation);
-    return () => window.removeEventListener('deviceorientation', handleOrientation);
+    return () => {
+      window.removeEventListener('deviceorientation', handleOrientation);
+      window.clearInterval(timer);
+    };
   }, [followsDevice, moveTo]);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
