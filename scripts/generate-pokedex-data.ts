@@ -129,6 +129,12 @@ function buildChart(generation: number, types: Row[], efficacy: Row[], past: Row
   return chart;
 }
 
+// PokeAPI에 다른 특성의 설명이 잘못 들어 있는 경우. 바로 전 시리즈의 설명을 쓴다
+const ABILITY_DESCRIPTION_FIXES: Record<string, string> = {
+  'queenly-majesty':
+    'The Pokémon’s majesty pressures opponents and makes them unable to use priority moves against the Pokémon or its allies.',
+};
+
 function latestFlavorTexts(rows: Row[], language: string, order: Map<string, number>) {
   const latest = new Map<string, Row>();
   for (const row of rows) {
@@ -320,7 +326,10 @@ export const POKEMON_NATURES: PokemonNature[] = ${JSON.stringify(natureList)};
         ko: abilityKo.get(ability.id)?.name || null,
         en: abilityEn.get(ability.id)?.name || null,
       },
-      description: { ko: textKo.get(ability.id) || null, en: textEn.get(ability.id) || null },
+      description: {
+        ko: textKo.get(ability.id) || null,
+        en: ABILITY_DESCRIPTION_FIXES[ability.identifier] ?? (textEn.get(ability.id) || null),
+      },
     }));
   writePublicJson('abilities.json', abilityList);
 
