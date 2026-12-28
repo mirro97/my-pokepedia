@@ -26,6 +26,7 @@
   "poseBack": "Back",
   "poseShiny": "Shiny",
   "poseFemale": "Female",
+  "tiltCard": "Tilt phone to move the card",
   "damageTaken": "Damage taken",
   "damageMultiplier": "×{value}",
   "evolutionTrade": "Trade",

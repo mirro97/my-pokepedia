@@ -10,10 +10,11 @@ import PokemonHoloCard from '@/components/pokemon/PokemonHoloCard';
 import PokemonStats from '@/components/pokemon/PokemonStats';
 import { useDictionary } from '@/components/providers/DictionaryProvider';
 import BackLink from '@/components/ui/BackLink';
-import { getButtonClassName } from '@/components/ui/Button';
+import Button, { getButtonClassName } from '@/components/ui/Button';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { TOTAL_POKEMON } from '@/constants/pokemon';
 import { useLang } from '@/hooks/useLang';
+import { useMotionPermission } from '@/hooks/useMotionPermission';
 import type { PokemonDetailType, PokemonForm, PokemonSpecies } from '@/lib/types';
 import { getAnimatedSpriteUrl, getLocalizedPokemonInfo, type SpritePose } from '@/lib/utils';
 
@@ -38,6 +39,7 @@ export default function PokemonDetailBox({
   const language = useLang();
   const translate = useDictionary();
   const [pose, setPose] = useState<SpritePose>('front_default');
+  const { permission, request } = useMotionPermission();
 
   const { name, description } = getLocalizedPokemonInfo(
     pokemonInfo,
@@ -85,6 +87,7 @@ export default function PokemonDetailBox({
             number={number}
             types={pokemonInfo.types}
             spriteUrl={getAnimatedSpriteUrl(pokemonInfo, pose)}
+            followsDevice={permission === 'granted'}
           />
           {poseOptions.length > 1 && (
             <div className="mt-4">
@@ -94,6 +97,13 @@ export default function PokemonDetailBox({
                 value={pose}
                 onChange={setPose}
               />
+            </div>
+          )}
+          {permission === 'prompt' && (
+            <div className="mt-3 flex justify-center">
+              <Button variant="outline" onClick={request}>
+                {translate('tiltCard')}
+              </Button>
             </div>
           )}
         </div>
